@@ -86,7 +86,7 @@ O arquivo `config.json` fica na mesma pasta do `prtscn.exe` e é criado na prime
 ```json
 {
   "language": "pt-BR",
-  "pasta_padrao": "C:\\Users\\voce\\Pictures\\prtscn",
+  "pasta_padrao": "C:\\Users\\voce\\Pictures\\Screenshots",
   "copiar_para_area_de_transferencia": true,
   "notificar_ao_salvar": true,
   "barra_fixa": false,
@@ -99,6 +99,7 @@ O arquivo `config.json` fica na mesma pasta do `prtscn.exe` e é criado na prime
 }
 ```
 
+- `pasta_padrao` começa em `Imagens\Screenshots`, a mesma pasta que o Windows usa no Win + PrtScn. Dá para trocar pelo menu da bandeja ("Escolher pasta padrão") ou aqui.
 - `language` aceita `pt-BR` (padrão) ou `en`. Também muda pelo menu da bandeja.
 - `tela_inteira` aceita `monitor_ativo` ou `todos_monitores`.
 - `fundo_selecao` aceita `transparente` (o print) ou `cinza`.
