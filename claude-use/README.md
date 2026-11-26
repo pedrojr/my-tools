@@ -1,134 +1,75 @@
 # claude-use
 
-[Leia em português (Brasil)](README_PTBR.md)
+[Português (Brasil)](README.pt-BR.md) | English
 
-Compact, semi-transparent Windows overlay that shows your Claude usage limits
-(the same data as **Settings → Usage** / `/usage` in Claude Code). Built in Go with [Fyne](https://fyne.io).
+Small round widget for Windows that shows how much of your Claude usage limits you have spent, using the same data as the `/usage` screen in Claude Code.
 
-- Docked to the right edge of the primary monitor, vertically centred, always on top.
-- Drag it with the mouse to move it anywhere; it reopens at that position from then on.
-  **Reset position** in the tray menu docks it back to the right edge.
-- Borderless, rounded corners, ~85% opaque, white text, no taskbar button (tray icon only) and never steals focus.
-- Single instance: starting the executable again while the overlay is open does nothing.
-- Refreshes every 5 minutes, right after a limit resets, and 1 minute after a failed attempt with no
-  connection (e.g. when the PC wakes from sleep); the discreet ⟳ button in the footer forces a refresh.
-- The "Resets in…" countdown is recomputed locally every 30 s.
-- Bars change colour: blue, orange (≥ 75%) and red (≥ 90%).
-- Interface in English (default) or Brazilian Portuguese.
+![claude-use widget](docs/widget-en.png)
 
-## System tray
+- Outer ring: current session (the 5-hour window). Its percentage is written inside the ring, at the end of the filled part.
+- Inner ring: the week (all models). Its percentage sits in the middle.
+- A ring turns amber from 70 % and red from 90 %.
+- A red dot under the weekly percentage means the last refresh failed.
 
-Tray icon menu:
+The details (plan, time until each limit resets, Opus and Sonnet weekly limits, last update and errors) are in the tooltip of the tray icon. The tray icon is a small copy of the two rings.
 
-- **Refresh now**
-- **Click-through (ignore clicks)** – clicks pass through the overlay (opacity does not change).
-  Use the tray to turn it off and click the refresh button again.
-- **Hide / Show**
-- **Reset position** – forgets the position you dragged the overlay to.
-- **Start with Windows** – turns automatic start on/off for the current user (stores the path of the
-  running `.exe` in `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`). If you move the executable,
-  turn it off and on again.
-- **Language** – English or Português (Brasil). Applied immediately and remembered.
-- **Quit**
+## How it works
 
-## Settings
+claude-use reads the OAuth token that Claude Code keeps in `%USERPROFILE%\.claude\.credentials.json` (or `%CLAUDE_CONFIG_DIR%\.credentials.json`) and calls `https://api.anthropic.com/api/oauth/usage`. The file is read again on every refresh, so a token renewed by Claude Code is picked up. Nothing is written to it.
 
-Settings are stored per user in `%APPDATA%\claude-use\config.json`, never next to the executable,
-so they work when the app is installed in Program Files (read-only for regular users):
+It refreshes every 5 minutes, right after a limit resets, and every minute while there is no connection. The countdown in the tooltip updates every 30 seconds.
 
-```json
-{
-  "language": "pt-BR",
-  "position": { "x": 1500, "y": 300 }
-}
-```
+You need to be logged in to Claude Code with a Claude subscription (Pro, Max, Team or Enterprise).
 
-- `language`: `en` (default) or `pt-BR`.
-- `position`: top-left corner of the overlay in screen pixels. Absent = docked to the right edge.
-  If the monitor layout changes, the overlay is kept inside the nearest screen.
+## Usage
 
-Delete the file to go back to the defaults. The only other thing written is the **Start with Windows**
-value in `HKCU\...\Run`. Fyne (the UI toolkit) also creates an empty `%APPDATA%\fyne\com.github.claude-use`
-folder; nothing is stored there.
+- Drag the widget to move it. The position is saved and kept inside the screen.
+- Double-click it to refresh.
+- Right-click it, or click the tray icon, to open the menu:
 
-## Installation
+| Menu item | What it does |
+| --- | --- |
+| Refresh now | Fetches the usage right away |
+| Click-through | Clicks go to the window below the widget. Use the tray icon to turn it off |
+| Hide / Show | Hides the widget; the tray icon stays |
+| Reset position | Moves the widget back to the right edge of the main screen |
+| Start with Windows | Starts claude-use when you log in |
+| Open configuration file | Opens `config.json` |
+| Language | Portuguese (default) or English |
+| Quit | Closes claude-use |
 
-Download the installer `claude-use-setup-<version>.exe` from the
-[Releases](https://github.com/pedrojr/claude-use/releases/latest) page and run it. It:
+From a terminal, `claude-use.exe --print` prints the usage and exits. `claude-use.exe --autostart on` (or `off`) changes the startup entry and exits; the installer uses it.
 
-- asks how to install:
-  - **Install for all users** (default) – in `C:\Program Files\claude-use`, requires administrator rights (UAC);
-  - **Install for me only** – in `%LOCALAPPDATA%\Programs\claude-use`, no administrator rights needed
-    (use this on machines where you are not an administrator);
-- lets you change the destination folder in both modes. Without administrator rights it checks that
-  the chosen folder is writable before installing;
-- creates a Start Menu shortcut (and, if ticked, a Desktop one);
-- offers **Start with Windows** (the same as the tray menu item), registered for the user who ran the installer,
-  even when the elevation prompt was answered with another account;
-- asks you to close the overlay if it is running (handy when updating);
-- when installing for all users, removes an existing per-user install (older versions installed only that way);
-- on uninstall, also removes the automatic start if it points to that copy. Your settings in `%APPDATA%\claude-use`
-  are kept.
+## Configuration
 
-Silent install: `claude-use-setup-<version>.exe /VERYSILENT /ALLUSERS` (or `/CURRENTUSER`); `/DIR="C:\path"` changes the folder.
-A log can be written with `/LOG="%TEMP%\claude-use-setup.log"`.
+Settings live in `config.json`, next to `claude-use.exe`. If that folder is read-only, the file goes to `%APPDATA%\my-tools\claude-use\config.json`.
 
-The same release has the standalone `claude-use.exe`, which runs without installing.
-
-## Requirements (to build)
-
-- Go 1.26+ (see `go.mod`)
-- GCC for CGO (e.g. [MinGW-w64 / WinLibs](https://winlibs.com)) – required by Fyne
-- Claude Code signed in with a Claude account (Pro/Max/Team/Enterprise)
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `language` | `"pt-BR"` | `"pt-BR"` or `"en"` |
+| `position` | `null` | Top-left corner in screen pixels. `null` puts the widget on the right edge of the main screen |
+| `size` | `120` | Diameter at 100 % scaling, from 80 to 300 |
+| `click_through` | `false` | Same as the menu item |
 
 ## Build
 
-```bash
-windres -O coff -o rsrc_windows_amd64.syso claude-use.rc   # executable icon (optional)
-go build -ldflags "-H=windowsgui -s -w" -o claude-use.exe .
+You need Rust (https://rustup.rs). From the repository root:
+
+```powershell
+cargo run --release -p claude-use
 ```
 
-`windres` comes with MinGW. The icon is [assets/claude-use.ico](assets/claude-use.ico), generated from the
-tray icon with `go run assets/mkicon.go`. `-H=windowsgui` avoids opening a console. To test without the UI:
-
-```bash
-go build -o claude-use-cli.exe . && ./claude-use-cli.exe -print
+```powershell
+cargo test -p claude-use
 ```
 
-Command-line flags:
+## Source layout
 
-- `-print` – prints the usage to the terminal and exits.
-- `-autostart=on|off` – turns **Start with Windows** on/off for the current user and exits (used by the installer).
+- `src/main.rs`: layered window, timers, tray icon and menu.
+- `src/render.rs`: drawing of the rings and text (tiny-skia and fontdue).
+- `src/usage.rs`: credentials, API call and reset countdown.
+- `src/config.rs`: settings file.
 
-### Installer
+## Privacy
 
-The installer is built with [Inno Setup](https://jrsoftware.org/isinfo.php) (script in
-[installer/claude-use.iss](installer/claude-use.iss)). Locally:
-
-```bash
-windres -O coff -o rsrc_windows_amd64.syso claude-use.rc
-go build -trimpath -ldflags "-H=windowsgui -s -w" -o dist/claude-use.exe .
-iscc /DAppVersion=1.0.0 installer/claude-use.iss   # produces dist/claude-use-setup-1.0.0.exe
-```
-
-## Publishing a version
-
-The workflow [.github/workflows/release.yml](.github/workflows/release.yml) builds the app and the installer
-on GitHub Actions. When a `v*` tag is pushed, it creates the release with both files:
-
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-The workflow can also be run manually (**Actions → Release → Run workflow**). In that case it only builds
-and keeps the files as a workflow artifact, without creating a release.
-
-## How the data is obtained
-
-The app reads the OAuth token that Claude Code keeps in `%USERPROFILE%\.claude\.credentials.json`
-(or `%CLAUDE_CONFIG_DIR%\.credentials.json`) and calls `GET https://api.anthropic.com/api/oauth/usage`,
-the same endpoint used by the usage screen. The file is re-read on every refresh; the app never stores
-or renews the token. If "token expired" appears, open Claude Code once so it renews the token.
-
-This endpoint is not publicly documented and may change.
+claude-use only talks to `api.anthropic.com`, with the token Claude Code already stores on your computer. It has no telemetry.

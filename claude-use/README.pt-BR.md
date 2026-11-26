@@ -1,0 +1,75 @@
+# claude-use
+
+Português (Brasil) | [English](README.md)
+
+Widget redondo para Windows que mostra quanto dos limites de uso do Claude você já gastou, com os mesmos dados da tela `/usage` do Claude Code.
+
+![Widget do claude-use](docs/widget-pt-BR.png)
+
+- Anel externo: sessão atual (a janela de 5 horas). O percentual fica escrito dentro do anel, no fim da parte preenchida.
+- Anel interno: a semana (todos os modelos). O percentual fica no centro.
+- O anel fica âmbar a partir de 70 % e vermelho a partir de 90 %.
+- Um ponto vermelho abaixo do percentual semanal indica que a última atualização falhou.
+
+Os detalhes (plano, tempo até cada limite reiniciar, limites semanais de Opus e Sonnet, hora da última atualização e erros) ficam na dica do ícone da bandeja. O ícone da bandeja é uma cópia pequena dos dois anéis.
+
+## Como funciona
+
+O claude-use lê o token OAuth que o Claude Code guarda em `%USERPROFILE%\.claude\.credentials.json` (ou `%CLAUDE_CONFIG_DIR%\.credentials.json`) e chama `https://api.anthropic.com/api/oauth/usage`. O arquivo é lido de novo a cada atualização, então um token renovado pelo Claude Code é usado sem reiniciar. Nada é gravado nele.
+
+A atualização acontece a cada 5 minutos, logo depois que um limite reinicia e a cada minuto enquanto não houver conexão. A contagem regressiva na dica muda a cada 30 segundos.
+
+É preciso estar logado no Claude Code com uma assinatura do Claude (Pro, Max, Team ou Enterprise).
+
+## Uso
+
+- Arraste o widget para mudar de lugar. A posição fica salva e sempre dentro da tela.
+- Clique duplo atualiza.
+- Clique com o botão direito no widget, ou clique no ícone da bandeja, para abrir o menu:
+
+| Item do menu | O que faz |
+| --- | --- |
+| Atualizar agora | Busca o uso na hora |
+| Ignorar cliques | Os cliques passam para a janela de baixo. Use o ícone da bandeja para desligar |
+| Ocultar / Mostrar | Esconde o widget; o ícone da bandeja continua |
+| Restaurar posição | Volta o widget para a borda direita da tela principal |
+| Iniciar com o Windows | Abre o claude-use no logon |
+| Abrir arquivo de configuração | Abre o `config.json` |
+| Idioma | Português (padrão) ou inglês |
+| Sair | Fecha o claude-use |
+
+No terminal, `claude-use.exe --print` mostra o uso e sai. `claude-use.exe --autostart on` (ou `off`) muda o início com o Windows e sai; o instalador usa essa opção.
+
+## Configuração
+
+As opções ficam em `config.json`, ao lado do `claude-use.exe`. Se a pasta não aceitar escrita, o arquivo vai para `%APPDATA%\my-tools\claude-use\config.json`.
+
+| Chave | Padrão | Significado |
+| --- | --- | --- |
+| `language` | `"pt-BR"` | `"pt-BR"` ou `"en"` |
+| `position` | `null` | Canto superior esquerdo em pixels de tela. `null` coloca o widget na borda direita da tela principal |
+| `size` | `120` | Diâmetro em escala 100 %, de 80 a 300 |
+| `click_through` | `false` | O mesmo que o item do menu |
+
+## Compilar
+
+Precisa do Rust (https://rustup.rs). Na raiz do repositório:
+
+```powershell
+cargo run --release -p claude-use
+```
+
+```powershell
+cargo test -p claude-use
+```
+
+## Estrutura
+
+- `src/main.rs`: janela em camadas, timers, ícone e menu da bandeja.
+- `src/render.rs`: desenho dos anéis e do texto (tiny-skia e fontdue).
+- `src/usage.rs`: credenciais, chamada da API e contagem até o reinício.
+- `src/config.rs`: arquivo de configuração.
+
+## Privacidade
+
+O claude-use só fala com `api.anthropic.com`, usando o token que o Claude Code já guarda no seu computador. Não há telemetria.
