@@ -1,0 +1,21 @@
+[workspace]
+resolver = "3"
+members = ["crates/common"]
+
+[workspace.package]
+version = "1.0.0"
+authors = ["Pedro Júnior"]
+license = "MIT"
+repository = "https://github.com/pedrojr/my-tools"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
