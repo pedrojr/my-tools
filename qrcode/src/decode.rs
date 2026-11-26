@@ -48,10 +48,11 @@ fn try_gray(gray: GrayImage) -> Vec<String> {
     let mut prepared = rqrr::PreparedImage::prepare(gray);
     let mut out = Vec::new();
     for grid in prepared.detect_grids() {
-        if let Ok((_, content)) = grid.decode() {
-            if !content.is_empty() && !out.contains(&content) {
-                out.push(content);
-            }
+        if let Ok((_, content)) = grid.decode()
+            && !content.is_empty()
+            && !out.contains(&content)
+        {
+            out.push(content);
         }
     }
     out

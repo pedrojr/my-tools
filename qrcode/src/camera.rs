@@ -32,7 +32,13 @@ impl CameraSession {
             let tx2 = tx.clone();
             let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(&tx, &stop2, &repaint)));
             if r.is_err() {
-                let _ = tx2.send(CamMsg::Error(common::tr("Falha inesperada ao acessar a câmera.", "Unexpected failure while accessing the camera.").into()));
+                let _ = tx2.send(CamMsg::Error(
+                    common::tr(
+                        "Falha inesperada ao acessar a câmera.",
+                        "Unexpected failure while accessing the camera.",
+                    )
+                    .into(),
+                ));
             }
             repaint();
         });
@@ -56,13 +62,19 @@ fn run(tx: &Sender<CamMsg>, stop: &AtomicBool, repaint: &dyn Fn()) {
         Err(e) => {
             let _ = tx.send(CamMsg::Error(format!(
                 "{} ({e})",
-                common::tr("Nenhuma câmera disponível. Verifique se ela está conectada e se o Windows permite o acesso.", "No camera available. Check that it is connected and that Windows allows access to it.")
+                common::tr(
+                    "Nenhuma câmera disponível. Verifique se ela está conectada e se o Windows permite o acesso.",
+                    "No camera available. Check that it is connected and that Windows allows access to it."
+                )
             )));
             return;
         }
     };
     if let Err(e) = cam.open_stream() {
-        let _ = tx.send(CamMsg::Error(format!("{} {e}", common::tr("Não foi possível abrir a câmera:", "Could not open the camera:"))));
+        let _ = tx.send(CamMsg::Error(format!(
+            "{} {e}",
+            common::tr("Não foi possível abrir a câmera:", "Could not open the camera:")
+        )));
         return;
     }
 
@@ -71,7 +83,10 @@ fn run(tx: &Sender<CamMsg>, stop: &AtomicBool, repaint: &dyn Fn()) {
         let frame = match cam.frame().and_then(|f| f.decode_image::<RgbFormat>()) {
             Ok(f) => f,
             Err(e) => {
-                let _ = tx.send(CamMsg::Error(format!("{} {e}", common::tr("A câmera parou de enviar imagens:", "The camera stopped sending images:"))));
+                let _ = tx.send(CamMsg::Error(format!(
+                    "{} {e}",
+                    common::tr("A câmera parou de enviar imagens:", "The camera stopped sending images:")
+                )));
                 break;
             }
         };
@@ -80,7 +95,7 @@ fn run(tx: &Sender<CamMsg>, stop: &AtomicBool, repaint: &dyn Fn()) {
         let Some(rgb) = RgbImage::from_raw(w, h, frame.into_raw()) else { break };
 
         n += 1;
-        if n % 3 == 0 {
+        if n.is_multiple_of(3) {
             let texts = crate::decode::decode(&DynamicImage::ImageRgb8(rgb.clone()), false);
             if !texts.is_empty() {
                 let _ = tx.send(CamMsg::Found(texts));
