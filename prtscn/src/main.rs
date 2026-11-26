@@ -4,6 +4,8 @@
 //! - Ctrl + PrtScn: salva a tela inteira direto na pasta padrão.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+// Drawing helpers take coordinates, sizes and colors as separate arguments.
+#![allow(clippy::too_many_arguments, clippy::type_complexity)]
 
 mod annotations;
 mod capture;
@@ -26,7 +28,9 @@ use std::ptr::null_mut;
 use std::rc::Rc;
 
 use windows_sys::Win32::Foundation::*;
-use windows_sys::Win32::System::Com::{CoInitializeEx, CoUninitialize, COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE};
+use windows_sys::Win32::System::Com::{
+    CoInitializeEx, CoUninitialize, COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE,
+};
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::System::Threading::CreateMutexW;
 use windows_sys::Win32::UI::HiDpi::{SetProcessDpiAwarenessContext, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2};
@@ -74,14 +78,26 @@ fn main() {
             // No logon não há o que avisar: a cópia que já roda basta. Isso
             // cobre o caso de a chave Run e a tarefa agendada existirem juntas.
             if !std::env::args().any(|a| a == inicio::ARG_INICIO) {
-                win::mensagem(common::tr("O prtscn já está em execução (veja o ícone na bandeja).", "prtscn is already running (see the tray icon)."), false);
+                win::mensagem(
+                    common::tr(
+                        "O prtscn já está em execução (veja o ícone na bandeja).",
+                        "prtscn is already running (see the tray icon).",
+                    ),
+                    false,
+                );
             }
             return;
         }
     }
 
     let Some(fontes) = Fontes::novas() else {
-        win::mensagem(common::tr("Não encontrei as fontes do sistema (Segoe UI ou Arial).", "Could not find the system fonts (Segoe UI or Arial)."), true);
+        win::mensagem(
+            common::tr(
+                "Não encontrei as fontes do sistema (Segoe UI ou Arial).",
+                "Could not find the system fonts (Segoe UI or Arial).",
+            ),
+            true,
+        );
         return;
     };
     // Garante que o arquivo de configuração exista.
@@ -162,7 +178,13 @@ unsafe fn executar(fontes: Fontes) {
             let _ = inicio::definir(true);
         }
         if !hook::instalar(janela) {
-            win::mensagem(common::tr("Não foi possível instalar o atalho de teclado do PrtScn.", "Could not install the PrtScn keyboard hook."), true);
+            win::mensagem(
+                common::tr(
+                    "Não foi possível instalar o atalho de teclado do PrtScn.",
+                    "Could not install the PrtScn keyboard hook.",
+                ),
+                true,
+            );
         }
 
         if std::env::args().any(|a| a == "--agora") {
@@ -207,7 +229,10 @@ fn abrir_overlay() {
     let hwnd = overlay::abrir(janela, cfg.clone(), fontes);
     if hwnd.is_none() {
         // Sem isto o PrtScn parecia simplesmente não responder.
-        tray::notificar(&Config { notificar_ao_salvar: true, ..cfg }, common::tr("Não foi possível capturar a tela.", "Could not capture the screen."));
+        tray::notificar(
+            &Config { notificar_ao_salvar: true, ..cfg },
+            common::tr("Não foi possível capturar a tela.", "Could not capture the screen."),
+        );
     }
     APP.with(|a| {
         if let Some(a) = a.borrow_mut().as_mut() {
@@ -233,7 +258,10 @@ fn capturar_tela_inteira() {
                 let janela = APP.with(|a| a.borrow().as_ref().map(|a| a.janela)).unwrap_or(null_mut());
                 save::copiar_para_area_de_transferencia(janela, &img);
             }
-            tray::notificar(&cfg, &format!("{} {}", common::tr("Tela inteira salva em", "Full screen saved to"), destino.display()));
+            tray::notificar(
+                &cfg,
+                &format!("{} {}", common::tr("Tela inteira salva em", "Full screen saved to"), destino.display()),
+            );
         }
         Err(e) => win::mensagem(&e, true),
     }
@@ -249,11 +277,17 @@ fn comando(janela: HWND, id: usize) {
             win::abrir(&cfg.pasta_padrao);
         }
         tray::CMD_ESCOLHER_PASTA => {
-            if let Some(p) = save::dialogo_pasta(janela, common::tr("Escolha a pasta padrão dos prints", "Choose the default screenshot folder")) {
+            if let Some(p) = save::dialogo_pasta(
+                janela,
+                common::tr("Escolha a pasta padrão dos prints", "Choose the default screenshot folder"),
+            ) {
                 let mut cfg = Config::carregar();
                 cfg.pasta_padrao = p;
                 cfg.salvar();
-                tray::notificar(&Config { notificar_ao_salvar: true, ..cfg.clone() }, &format!("{} {}", common::tr("Pasta padrão:", "Default folder:"), cfg.pasta_padrao.display()));
+                tray::notificar(
+                    &Config { notificar_ao_salvar: true, ..cfg.clone() },
+                    &format!("{} {}", common::tr("Pasta padrão:", "Default folder:"), cfg.pasta_padrao.display()),
+                );
             }
         }
         tray::CMD_CONFIG => {

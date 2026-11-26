@@ -91,7 +91,7 @@ pub fn capturar(area: Area) -> Option<Pixmap> {
         let origem = std::slice::from_raw_parts(bits as *const u8, n);
         let mut dados = origem.to_vec();
         // O BitBlt deixa o alfa zerado; a imagem é opaca.
-        for px in dados.chunks_exact_mut(4) {
+        for px in dados.as_chunks_mut::<4>().0 {
             px[3] = 255;
         }
 
@@ -107,7 +107,7 @@ pub fn capturar(area: Area) -> Option<Pixmap> {
 /// Converte um pixmap BGRA opaco para RGBA (para gravar PNG).
 pub fn bgra_para_rgba(px: &Pixmap) -> Vec<u8> {
     let mut v = px.data().to_vec();
-    for p in v.chunks_exact_mut(4) {
+    for p in v.as_chunks_mut::<4>().0 {
         p.swap(0, 2);
         p[3] = 255;
     }

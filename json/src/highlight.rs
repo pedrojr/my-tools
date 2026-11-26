@@ -78,9 +78,7 @@ fn tokenize(text: &str) -> Vec<(usize, usize, Kind)> {
             }
             b'-' | b'0'..=b'9' => {
                 i += 1;
-                while i < bytes.len()
-                    && matches!(bytes[i], b'0'..=b'9' | b'.' | b'e' | b'E' | b'+' | b'-')
-                {
+                while i < bytes.len() && matches!(bytes[i], b'0'..=b'9' | b'.' | b'e' | b'E' | b'+' | b'-') {
                     i += 1;
                 }
                 Kind::Number
@@ -119,10 +117,7 @@ fn tokenize(text: &str) -> Vec<(usize, usize, Kind)> {
 const MAX_HIGHLIGHT_BYTES: usize = 2 * 1024 * 1024;
 
 pub fn layout_job(text: &str, font: FontId, palette: Palette) -> LayoutJob {
-    let mut job = LayoutJob {
-        wrap: TextWrapping::no_max_width(),
-        ..Default::default()
-    };
+    let mut job = LayoutJob { wrap: TextWrapping::no_max_width(), ..Default::default() };
     let fmt = |color| TextFormat::simple(font.clone(), color);
 
     if text.len() > MAX_HIGHLIGHT_BYTES {
@@ -170,10 +165,7 @@ mod tests {
     use super::*;
 
     fn kinds(text: &str) -> Vec<(&str, Kind)> {
-        tokenize(text)
-            .into_iter()
-            .map(|(s, e, k)| (&text[s..e], k))
-            .collect()
+        tokenize(text).into_iter().map(|(s, e, k)| (&text[s..e], k)).collect()
     }
 
     #[test]
@@ -188,10 +180,7 @@ mod tests {
     #[test]
     fn cobre_o_texto_inteiro_mesmo_invalido() {
         for text in [r#"{"a": "sem fim"#, "ção ☃ {", r#""esc\"#, "{\"x\n: 1"] {
-            let joined: String = tokenize(text)
-                .into_iter()
-                .map(|(s, e, _)| &text[s..e])
-                .collect();
+            let joined: String = tokenize(text).into_iter().map(|(s, e, _)| &text[s..e]).collect();
             assert_eq!(joined, text);
         }
     }

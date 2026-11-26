@@ -15,7 +15,8 @@ pub struct Fonts {
 impl Fonts {
     /// Loads Segoe UI (or Arial) from the Windows fonts folder.
     pub fn load() -> Option<Self> {
-        let dir = std::path::PathBuf::from(std::env::var_os("WINDIR").unwrap_or_else(|| "C:\\Windows".into())).join("Fonts");
+        let dir =
+            std::path::PathBuf::from(std::env::var_os("WINDIR").unwrap_or_else(|| "C:\\Windows".into())).join("Fonts");
         let load = |names: &[&str]| {
             names.iter().find_map(|n| {
                 let data = std::fs::read(dir.join(n)).ok()?;
@@ -87,7 +88,8 @@ fn ring(px: &mut Pixmap, c: f32, r: f32, width: f32, pct: Option<f64>, base: u32
     if deg <= 0.0 {
         return;
     }
-    let stroke = Stroke { width, line_cap: if deg >= 359.0 { LineCap::Butt } else { LineCap::Round }, ..Default::default() };
+    let stroke =
+        Stroke { width, line_cap: if deg >= 359.0 { LineCap::Butt } else { LineCap::Round }, ..Default::default() };
     if let Some(p) = arc(c, c, r, deg.min(360.0)) {
         px.stroke_path(&p, &paint(level(base, pct)), &stroke, Transform::identity(), None);
     }
@@ -127,11 +129,19 @@ fn text_pixmap(font: &Font, text: &str, size: f32, color: Color) -> Option<Pixma
 }
 
 /// Draws `text` centered on (x, y), rotated by `angle` radians.
+#[allow(clippy::too_many_arguments)]
 fn draw_text(px: &mut Pixmap, font: &Font, text: &str, size: f32, color: Color, x: f32, y: f32, angle: f32) {
     let Some(t) = text_pixmap(font, text, size, color) else { return };
     let (w, h) = (t.width() as f32, t.height() as f32);
     let tf = Transform::from_translate(x, y).pre_rotate(angle * 180.0 / PI).pre_translate(-w / 2.0, -h / 2.0);
-    px.draw_pixmap(0, 0, t.as_ref(), &PixmapPaint { quality: tiny_skia::FilterQuality::Bilinear, ..Default::default() }, tf, None);
+    px.draw_pixmap(
+        0,
+        0,
+        t.as_ref(),
+        &PixmapPaint { quality: tiny_skia::FilterQuality::Bilinear, ..Default::default() },
+        tf,
+        None,
+    );
 }
 
 fn text_width(font: &Font, text: &str, size: f32) -> f32 {
@@ -184,12 +194,21 @@ pub fn widget(fonts: &Fonts, size: u32, v: &View) -> Option<Pixmap> {
     // Weekly percentage in the middle.
     let center = v.weekly.map(pct_text).unwrap_or_else(|| "–".into());
     draw_text(&mut px, &fonts.bold, &center, 22.0 * s, Color::WHITE, c, c - 3.0 * s, 0.0);
-    draw_text(&mut px, &fonts.regular, &v.week_label, 9.5 * s, Color::from_rgba8(200, 200, 200, 255), c, c + 13.0 * s, 0.0);
+    draw_text(
+        &mut px,
+        &fonts.regular,
+        &v.week_label,
+        9.5 * s,
+        Color::from_rgba8(200, 200, 200, 255),
+        c,
+        c + 13.0 * s,
+        0.0,
+    );
 
-    if v.error {
-        if let Some(p) = PathBuilder::from_circle(c, c + 24.0 * s, 2.5 * s) {
-            px.fill_path(&p, &paint(rgb(DANGER, 1.0)), FillRule::Winding, Transform::identity(), None);
-        }
+    if v.error
+        && let Some(p) = PathBuilder::from_circle(c, c + 24.0 * s, 2.5 * s)
+    {
+        px.fill_path(&p, &paint(rgb(DANGER, 1.0)), FillRule::Winding, Transform::identity(), None);
     }
     Some(px)
 }
@@ -208,10 +227,10 @@ pub fn tray_icon(size: u32, v: &View) -> Option<Pixmap> {
     let iw = d * 0.13;
     let ir = or - ow / 2.0 - d * 0.06 - iw / 2.0;
     ring(&mut px, c, ir, iw, v.weekly.or(Some(0.0)), WEEKLY);
-    if v.error {
-        if let Some(p) = PathBuilder::from_circle(c, c, d * 0.1) {
-            px.fill_path(&p, &paint(rgb(DANGER, 1.0)), FillRule::Winding, Transform::identity(), None);
-        }
+    if v.error
+        && let Some(p) = PathBuilder::from_circle(c, c, d * 0.1)
+    {
+        px.fill_path(&p, &paint(rgb(DANGER, 1.0)), FillRule::Winding, Transform::identity(), None);
     }
     Some(px)
 }

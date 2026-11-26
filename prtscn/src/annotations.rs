@@ -17,7 +17,13 @@ pub enum Anotacao {
 }
 
 impl Anotacao {
-    pub fn desenhar(&self, px: &mut Pixmap, fontes: &Fontes, clip: Option<&Mask>, recorte: Option<(i32, i32, i32, i32)>) {
+    pub fn desenhar(
+        &self,
+        px: &mut Pixmap,
+        fontes: &Fontes,
+        clip: Option<&Mask>,
+        recorte: Option<(i32, i32, i32, i32)>,
+    ) {
         match self {
             Anotacao::Lapis { pontos, cor, espessura } => {
                 if let Some(p) = render::caminho_suave(pontos) {

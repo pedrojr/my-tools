@@ -65,7 +65,9 @@ pub fn processo_elevado() -> bool {
 /// Liga ou desliga o início com o Windows. Retorna uma mensagem de erro
 /// quando não deu para aplicar a mudança.
 pub fn definir(ativar: bool) -> Result<(), String> {
-    let exe = std::env::current_exe().map_err(|e| format!("{} {e}", common::tr("Não encontrei o caminho do programa:", "Could not find the program path:")))?;
+    let exe = std::env::current_exe().map_err(|e| {
+        format!("{} {e}", common::tr("Não encontrei o caminho do programa:", "Could not find the program path:"))
+    })?;
     let resultado = if ativar { ligar(&exe) } else { desligar() };
     verificar();
     resultado
@@ -111,8 +113,15 @@ fn run_ativo() -> bool {
     let nome = wide(NOME);
     let existe = unsafe {
         let mut tamanho = 0u32;
-        RegGetValueW(HKEY_CURRENT_USER, chave.as_ptr(), nome.as_ptr(), RRF_RT_REG_SZ, null_mut(), null_mut(), &mut tamanho)
-            == ERROR_SUCCESS
+        RegGetValueW(
+            HKEY_CURRENT_USER,
+            chave.as_ptr(),
+            nome.as_ptr(),
+            RRF_RT_REG_SZ,
+            null_mut(),
+            null_mut(),
+            &mut tamanho,
+        ) == ERROR_SUCCESS
     };
     existe && !desativado_no_gerenciador()
 }
@@ -153,7 +162,13 @@ fn gravar_run(exe: &Path) -> Result<(), String> {
         )
     };
     if r != ERROR_SUCCESS {
-        return Err(format!("{} ({r}).", common::tr("Não foi possível gravar o início automático no registro, erro", "Could not write the startup entry to the registry, error")));
+        return Err(format!(
+            "{} ({r}).",
+            common::tr(
+                "Não foi possível gravar o início automático no registro, erro",
+                "Could not write the startup entry to the registry, error"
+            )
+        ));
     }
     // Quem liga a opção pelo menu quer que ela funcione: tira a marca de
     // "desativado" que o Gerenciador de Tarefas possa ter deixado.
@@ -175,12 +190,7 @@ fn apagar_run() {
 // ---------------------------------------------------------- tarefa agendada
 
 fn schtasks(args: &[&str]) -> Option<std::process::Output> {
-    Command::new("schtasks.exe")
-        .args(args)
-        .stdin(Stdio::null())
-        .creation_flags(CREATE_NO_WINDOW)
-        .output()
-        .ok()
+    Command::new("schtasks.exe").args(args).stdin(Stdio::null()).creation_flags(CREATE_NO_WINDOW).output().ok()
 }
 
 fn tarefa_existe() -> bool {
@@ -206,7 +216,12 @@ fn criar_tarefa(exe: &Path) -> Result<(), String> {
     // O schtasks lê o XML em UTF-16 com BOM, como declarado no cabeçalho.
     let mut bytes = vec![0xFF, 0xFE];
     bytes.extend(xml.encode_utf16().flat_map(u16::to_le_bytes));
-    std::fs::write(&arquivo, bytes).map_err(|e| format!("{} {e}", common::tr("Não foi possível preparar a tarefa de início:", "Could not prepare the startup task:")))?;
+    std::fs::write(&arquivo, bytes).map_err(|e| {
+        format!(
+            "{} {e}",
+            common::tr("Não foi possível preparar a tarefa de início:", "Could not prepare the startup task:")
+        )
+    })?;
     let caminho = arquivo.display().to_string();
     let saida = schtasks(&["/Create", "/TN", NOME, "/XML", &caminho, "/F"]);
     let _ = std::fs::remove_file(&arquivo);

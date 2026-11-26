@@ -37,9 +37,17 @@ pub fn recortar(px: &Pixmap, x: i32, y: i32, w: i32, h: i32) -> Option<Pixmap> {
 
 pub fn gravar_png(px: &Pixmap, caminho: &Path) -> Result<(), String> {
     if let Some(pai) = caminho.parent().filter(|p| !p.as_os_str().is_empty()) {
-        std::fs::create_dir_all(pai).map_err(|e| format!("{} {}: {e}", common::tr("Não foi possível criar a pasta", "Could not create the folder"), pai.display()))?;
+        std::fs::create_dir_all(pai).map_err(|e| {
+            format!(
+                "{} {}: {e}",
+                common::tr("Não foi possível criar a pasta", "Could not create the folder"),
+                pai.display()
+            )
+        })?;
     }
-    let arquivo = std::fs::File::create(caminho).map_err(|e| format!("{} {}: {e}", common::tr("Não foi possível criar", "Could not create"), caminho.display()))?;
+    let arquivo = std::fs::File::create(caminho).map_err(|e| {
+        format!("{} {}: {e}", common::tr("Não foi possível criar", "Could not create"), caminho.display())
+    })?;
     let resultado = (|| {
         let mut enc = png::Encoder::new(std::io::BufWriter::new(arquivo), px.width(), px.height());
         enc.set_color(png::ColorType::Rgba);
@@ -133,7 +141,8 @@ pub fn dialogo_salvar_como(dono: HWND, pasta_inicial: &Path, nome: &str) -> Opti
     let nome_w = wide(nome);
     let n = nome_w.len().min(buf.len() - 1);
     buf[..n].copy_from_slice(&nome_w[..n]);
-    let filtro: Vec<u16> = common::tr("Imagem PNG (*.png)\0*.png\0\0", "PNG image (*.png)\0*.png\0\0").encode_utf16().collect();
+    let filtro: Vec<u16> =
+        common::tr("Imagem PNG (*.png)\0*.png\0\0", "PNG image (*.png)\0*.png\0\0").encode_utf16().collect();
     let pasta = wide(pasta_inicial);
     let titulo = wide(common::tr("Salvar print em…", "Save screenshot to…"));
     let ext = wide("png");

@@ -58,15 +58,8 @@ fn parse(input: &str) -> Result<Value, ParseError> {
     serde_json::from_str(input).map_err(|e| {
         // serde_json ends the message with " at line X column Y"; that part is dropped.
         let full = e.to_string();
-        let message = full
-            .rsplit_once(" at line ")
-            .map(|(msg, _)| msg.to_string())
-            .unwrap_or(full);
-        ParseError {
-            message,
-            line: e.line(),
-            column: e.column(),
-        }
+        let message = full.rsplit_once(" at line ").map(|(msg, _)| msg.to_string()).unwrap_or(full);
+        ParseError { message, line: e.line(), column: e.column() }
     })
 }
 
@@ -87,13 +80,12 @@ fn translate(msg: &str) -> String {
         ("trailing characters", "há caracteres depois do fim do JSON"),
         ("invalid number", "número inválido"),
         ("invalid escape", "sequência de escape inválida"),
-        ("control character (\\u0000-\\u001F) found while parsing a string", "caractere de controle dentro de uma string"),
+        (
+            "control character (\\u0000-\\u001F) found while parsing a string",
+            "caractere de controle dentro de uma string",
+        ),
     ];
-    TABLE
-        .iter()
-        .find(|(en, _)| *en == msg)
-        .map(|(_, pt)| pt.to_string())
-        .unwrap_or_else(|| msg.to_string())
+    TABLE.iter().find(|(en, _)| *en == msg).map(|(_, pt)| pt.to_string()).unwrap_or_else(|| msg.to_string())
 }
 
 /// Formata o JSON com a indentação escolhida. A ordem das chaves é preservada.
@@ -102,9 +94,7 @@ pub fn format(input: &str, indent: Indent) -> Result<String, ParseError> {
     let mut out = Vec::with_capacity(input.len() * 2);
     let formatter = PrettyFormatter::with_indent(indent.bytes());
     let mut ser = Serializer::with_formatter(&mut out, formatter);
-    value
-        .serialize(&mut ser)
-        .expect("serializar um Value em memória não falha");
+    value.serialize(&mut ser).expect("serializar um Value em memória não falha");
     Ok(String::from_utf8(out).expect("serde_json sempre gera UTF-8"))
 }
 
@@ -145,10 +135,7 @@ mod tests {
     #[test]
     fn preserva_numeros_grandes() {
         let input = r#"{"id": 123456789012345678901234567890, "pi": 3.14159265358979323846}"#;
-        assert_eq!(
-            compact(input).unwrap(),
-            r#"{"id":123456789012345678901234567890,"pi":3.14159265358979323846}"#
-        );
+        assert_eq!(compact(input).unwrap(), r#"{"id":123456789012345678901234567890,"pi":3.14159265358979323846}"#);
     }
 
     #[test]
