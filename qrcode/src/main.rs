@@ -14,8 +14,14 @@ use camera::{CamMsg, CameraSession};
 use common::{Lang, tr};
 use config::{Config, WindowState};
 
-const QR_BOX: f32 = 280.0;
-const DEFAULT_SIZE: [f32; 2] = [560.0, 620.0];
+/// Smallest and largest side of the QR code box.
+const QR_MIN: f32 = 240.0;
+const QR_MAX: f32 = 520.0;
+/// Space between the text column and the QR code column.
+const GAP: f32 = 16.0;
+/// Fits the toolbar, the status line, a wide text box and the QR code side by side.
+const DEFAULT_SIZE: [f32; 2] = [1000.0, 620.0];
+const MIN_SIZE: [f32; 2] = [860.0, 500.0];
 const IMAGE_EXTS: &[&str] = &["png", "jpg", "jpeg", "bmp", "gif", "webp", "tif", "tiff"];
 
 const SC_OPEN: KeyboardShortcut = KeyboardShortcut::new(Modifiers::CTRL, Key::O);
@@ -345,15 +351,56 @@ impl App {
             });
     }
 
-    fn qr_box(&self, ui: &mut egui::Ui) {
-        ui.vertical_centered(|ui| {
-            let (rect, _) = ui.allocate_exact_size(Vec2::splat(QR_BOX), egui::Sense::hover());
-            let p = ui.painter();
-            p.rect(rect, 10.0, Color32::WHITE, Stroke::new(1.0, Color32::from_gray(200)), egui::StrokeKind::Inside);
-            if let Some(g) = &self.generated {
-                let inner = egui::Rect::from_center_size(rect.center(), Vec2::splat(QR_BOX - 20.0));
+    /// Square box with the generated QR code, `side` points wide.
+    fn qr_box(&self, ui: &mut egui::Ui, side: f32) {
+        let (rect, _) = ui.allocate_exact_size(Vec2::splat(side), egui::Sense::hover());
+        let p = ui.painter();
+        p.rect(rect, 10.0, Color32::WHITE, Stroke::new(1.0, Color32::from_gray(200)), egui::StrokeKind::Inside);
+        match &self.generated {
+            Some(g) => {
+                let inner = egui::Rect::from_center_size(rect.center(), Vec2::splat(side - 24.0));
                 p.image(g.texture.id(), inner, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), Color32::WHITE);
             }
+            None => {
+                p.text(
+                    rect.center(),
+                    egui::Align2::CENTER_CENTER,
+                    tr("O QR Code gerado aparece aqui", "The generated QR code shows up here"),
+                    egui::FontId::proportional(14.0),
+                    Color32::from_gray(150),
+                );
+            }
+        }
+    }
+
+    /// Text on the left, generated QR code on the right.
+    fn body(&mut self, ui: &mut egui::Ui) {
+        let avail = ui.available_size();
+        let heading = 24.0;
+        let qr_side = (avail.y - heading).min(avail.x * 0.45).clamp(QR_MIN, QR_MAX);
+        // horizontal_top adds item spacing around the gap, on top of GAP itself.
+        let spacing = ui.spacing().item_spacing.x * 2.0;
+        let text_w = (avail.x - qr_side - GAP - spacing).max(200.0);
+        ui.horizontal_top(|ui| {
+            ui.allocate_ui_with_layout(Vec2::new(text_w, avail.y), egui::Layout::top_down(egui::Align::Min), |ui| {
+                ui.set_width(text_w);
+                ui.label(RichText::new(tr("Texto", "Text")).strong());
+                let h = ui.available_height();
+                egui::ScrollArea::vertical().id_salt("text").max_height(h).auto_shrink([false, false]).show(ui, |ui| {
+                    ui.add_sized(
+                        [text_w, h],
+                        egui::TextEdit::multiline(&mut self.text).hint_text(tr(
+                            "O texto lido do QR Code aparece aqui. Você pode editá-lo e gerar um novo QR Code.",
+                            "The text read from the QR code shows up here. You can edit it and generate a new QR code.",
+                        )),
+                    );
+                });
+            });
+            ui.add_space(GAP);
+            ui.allocate_ui_with_layout(Vec2::new(qr_side, avail.y), egui::Layout::top_down(egui::Align::Min), |ui| {
+                ui.label(RichText::new("QR Code").strong());
+                self.qr_box(ui, qr_side);
+            });
         });
     }
 }
@@ -407,17 +454,7 @@ impl eframe::App for App {
             ui.add_space(4.0);
             self.status_box(ui);
             ui.add_space(10.0);
-            ui.add(
-                egui::TextEdit::multiline(&mut self.text)
-                    .hint_text(tr(
-                        "O texto lido do QR Code aparece aqui. Você pode editá-lo e gerar um novo QR Code.",
-                        "The text read from the QR code shows up here. You can edit it and generate a new QR code.",
-                    ))
-                    .desired_width(f32::INFINITY)
-                    .desired_rows(5),
-            );
-            ui.add_space(12.0);
-            self.qr_box(ui);
+            self.body(ui);
         });
 
         self.camera_window(&ctx);
@@ -438,7 +475,7 @@ fn main() -> eframe::Result {
     let mut viewport = egui::ViewportBuilder::default()
         .with_title(window_title())
         .with_icon(eframe::icon_data::from_png_bytes(include_bytes!("../assets/qrcode.png")).unwrap_or_default())
-        .with_min_inner_size([420.0, 460.0])
+        .with_min_inner_size(MIN_SIZE)
         .with_drag_and_drop(true);
     let centered = match saved {
         Some(s) => {
