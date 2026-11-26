@@ -1,0 +1,34 @@
+name: Bug report / Relato de bug
+description: Something does not work as described / Algo não funciona como descrito
+labels: [bug]
+body:
+  - type: dropdown
+    id: app
+    attributes:
+      label: App
+      options: [JSON Formatter, QR Code Reader, prtscn, claude-use, gmeet, Installer / Instalador]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version / Versão
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version / Versão do Windows
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened / O que aconteceu
+      description: What you did, what you expected and what you got. / O que você fez, o que esperava e o que aconteceu.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: For gmeet, the relevant lines of gmeet.log. Remove meeting titles and email addresses you do not want to share. / Para o gmeet, as linhas relevantes do gmeet.log. Remova títulos de reunião e e-mails que não quiser compartilhar.
+      render: text
