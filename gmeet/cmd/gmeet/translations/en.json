@@ -1,0 +1,22 @@
+{
+  "status.signedOut": "Not signed in",
+  "status.noMeetings": "No meetings in the next 24 hours",
+  "status.next": "Next: %s at %s",
+  "status.error": "Could not read the calendar",
+  "menu.openNext": "Open next meeting now",
+  "menu.signIn": "Sign in with Google",
+  "menu.signingIn": "Waiting for sign-in in the browser…",
+  "menu.signOut": "Sign out (%s)",
+  "menu.autostart": "Start with the system",
+  "menu.pause": "Pause automatic opening",
+  "menu.quit": "Quit",
+  "notify.opening": "Opening meeting",
+  "notify.untitled": "(no title)",
+  "notify.noCredentials.title": "OAuth client missing",
+  "notify.noCredentials.body": "Put credentials.json in %s. The README explains how to create it.",
+  "notify.signInFailed": "Sign-in failed",
+  "notify.sessionExpired.title": "Session expired",
+  "notify.sessionExpired.body": "Sign in with Google again.",
+  "notify.openFailed": "Could not open the meeting",
+  "notify.autostartFailed": "Could not change the startup setting"
+}

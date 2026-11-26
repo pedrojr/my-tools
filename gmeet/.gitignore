@@ -1,0 +1,23 @@
+# Build output
+/bin/
+/dist/
+*.exe
+*.app
+*.tar.xz
+*.syso
+# Temporary file written by "fyne package"
+fyne_metadata_init.go
+
+# Test output
+coverage.out
+*.test
+
+# Secrets that must never be committed
+credentials.json
+token.json
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
