@@ -12,8 +12,9 @@ pub struct Matrix {
 }
 
 pub fn matrix(text: &str) -> Result<Matrix, String> {
-    let code = QrCode::with_error_correction_level(text.as_bytes(), EcLevel::M)
-        .map_err(|e| format!("{} ({e})", common::tr("texto não cabe em um QR Code", "the text does not fit in a QR code")))?;
+    let code = QrCode::with_error_correction_level(text.as_bytes(), EcLevel::M).map_err(|e| {
+        format!("{} ({e})", common::tr("texto não cabe em um QR Code", "the text does not fit in a QR code"))
+    })?;
     let w = code.width();
     let colors = code.to_colors();
     let size = w + QUIET_ZONE * 2;

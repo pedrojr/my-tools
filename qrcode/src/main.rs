@@ -7,7 +7,10 @@ mod generate;
 
 use std::path::{Path, PathBuf};
 
-use eframe::egui::{self, Color32, CornerRadius, Key, KeyboardShortcut, Modifiers, RichText, Stroke, TextureHandle, TextureOptions, Vec2};
+use eframe::egui::{
+    self, Color32, CornerRadius, Key, KeyboardShortcut, Modifiers, RichText, Stroke, TextureHandle, TextureOptions,
+    Vec2,
+};
 use image::DynamicImage;
 
 use camera::{CamMsg, CameraSession};
@@ -107,7 +110,12 @@ impl App {
                     })
                 }
             },
-            Err(e) => self.status = Status::Error(format!("{} {name}: {e}", tr("Não foi possível ler o arquivo", "Could not read the file"))),
+            Err(e) => {
+                self.status = Status::Error(format!(
+                    "{} {name}: {e}",
+                    tr("Não foi possível ler o arquivo", "Could not read the file")
+                ))
+            }
         }
     }
 
@@ -129,26 +137,41 @@ impl App {
         let mut cb = match arboard::Clipboard::new() {
             Ok(c) => c,
             Err(e) => {
-                self.status = Status::Error(format!("{} {e}", tr("Não foi possível acessar a área de transferência:", "Could not access the clipboard:")));
+                self.status = Status::Error(format!(
+                    "{} {e}",
+                    tr("Não foi possível acessar a área de transferência:", "Could not access the clipboard:")
+                ));
                 return;
             }
         };
         if let Ok(img) = cb.get_image() {
             let rgba = image::RgbaImage::from_raw(img.width as u32, img.height as u32, img.bytes.into_owned());
             match rgba {
-                Some(rgba) => self.read_image(&DynamicImage::ImageRgba8(rgba), tr("área de transferência", "clipboard")),
-                None => self.status = Status::Error(tr("A imagem da área de transferência está em um formato inválido.", "The clipboard image has an invalid format.").into()),
+                Some(rgba) => {
+                    self.read_image(&DynamicImage::ImageRgba8(rgba), tr("área de transferência", "clipboard"))
+                }
+                None => {
+                    self.status = Status::Error(
+                        tr(
+                            "A imagem da área de transferência está em um formato inválido.",
+                            "The clipboard image has an invalid format.",
+                        )
+                        .into(),
+                    )
+                }
             }
             return;
         }
         // arquivo copiado no Explorer chega como lista de caminhos
-        if let Ok(files) = cb.get().file_list() {
-            if let Some(p) = files.first() {
-                self.read_path(p);
-                return;
-            }
+        if let Ok(files) = cb.get().file_list()
+            && let Some(p) = files.first()
+        {
+            self.read_path(p);
+            return;
         }
-        self.status = Status::Error(tr("A área de transferência não contém uma imagem.", "The clipboard does not contain an image.").into());
+        self.status = Status::Error(
+            tr("A área de transferência não contém uma imagem.", "The clipboard does not contain an image.").into(),
+        );
     }
 
     fn handle_drops(&mut self, ctx: &egui::Context) {
@@ -217,14 +240,28 @@ impl App {
                 Some(tex) => {
                     let fit = fit_inside(tex.size_vec2(), rect.size());
                     let r = egui::Rect::from_center_size(rect.center(), fit);
-                    ui.painter().image(tex.id(), r, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), Color32::WHITE);
+                    ui.painter().image(
+                        tex.id(),
+                        r,
+                        egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
+                        Color32::WHITE,
+                    );
                 }
                 None => {
-                    ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, tr("Abrindo câmera...", "Opening the camera..."), egui::FontId::proportional(16.0), Color32::LIGHT_GRAY);
+                    ui.painter().text(
+                        rect.center(),
+                        egui::Align2::CENTER_CENTER,
+                        tr("Abrindo câmera...", "Opening the camera..."),
+                        egui::FontId::proportional(16.0),
+                        Color32::LIGHT_GRAY,
+                    );
                 }
             }
             ui.add_space(6.0);
-            ui.label(tr("Aponte o QR Code para a câmera. A leitura é automática.", "Point the QR code at the camera. It is read automatically."));
+            ui.label(tr(
+                "Aponte o QR Code para a câmera. A leitura é automática.",
+                "Point the QR code at the camera. It is read automatically.",
+            ));
             ui.add_space(4.0);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui.button(tr("Cancelar", "Cancel")).clicked() || ui.input(|i| i.key_pressed(Key::Escape)) {
@@ -249,15 +286,25 @@ impl App {
                 let color = egui::ColorImage::from_gray([m.size, m.size], img.as_raw());
                 let texture = ctx.load_texture("qr", color, TextureOptions::NEAREST);
                 self.generated = Some(Generated { matrix: m, texture });
-                self.status = Status::Ok(tr("QR Code gerado a partir do texto atual.", "QR code generated from the current text.").into());
+                self.status = Status::Ok(
+                    tr("QR Code gerado a partir do texto atual.", "QR code generated from the current text.").into(),
+                );
             }
-            Err(e) => self.status = Status::Error(format!("{} {e}", tr("Não foi possível gerar o QR Code:", "Could not generate the QR code:"))),
+            Err(e) => {
+                self.status = Status::Error(format!(
+                    "{} {e}",
+                    tr("Não foi possível gerar o QR Code:", "Could not generate the QR code:")
+                ))
+            }
         }
     }
 
     fn save_qr(&mut self) {
         let Some(g) = &self.generated else { return };
-        let mut dlg = rfd::FileDialog::new().set_title(tr("Salvar QR Code", "Save QR code")).set_file_name("qrcode.png").add_filter("PNG", &["png"]);
+        let mut dlg = rfd::FileDialog::new()
+            .set_title(tr("Salvar QR Code", "Save QR code"))
+            .set_file_name("qrcode.png")
+            .add_filter("PNG", &["png"]);
         if let Some(dir) = &self.config.last_dir {
             dlg = dlg.set_directory(dir);
         }
@@ -266,8 +313,16 @@ impl App {
             path.set_extension("png");
         }
         match generate::to_gray_image(&g.matrix, 10).save(&path) {
-            Ok(()) => self.status = Status::Ok(format!("{} {}", tr("QR Code salvo em", "QR code saved to"), path.display())),
-            Err(e) => self.status = Status::Error(format!("{} {}: {e}", tr("Não foi possível salvar em", "Could not save to"), path.display())),
+            Ok(()) => {
+                self.status = Status::Ok(format!("{} {}", tr("QR Code salvo em", "QR code saved to"), path.display()))
+            }
+            Err(e) => {
+                self.status = Status::Error(format!(
+                    "{} {}: {e}",
+                    tr("Não foi possível salvar em", "Could not save to"),
+                    path.display()
+                ))
+            }
         }
     }
 
@@ -306,10 +361,18 @@ impl App {
                 self.paste_image();
             }
             ui.separator();
-            if ui.add_enabled(has_text, egui::Button::new(tr("🔳 Gerar QR Code", "🔳 Generate QR code"))).on_hover_text("Ctrl+G").clicked() {
+            if ui
+                .add_enabled(has_text, egui::Button::new(tr("🔳 Gerar QR Code", "🔳 Generate QR code")))
+                .on_hover_text("Ctrl+G")
+                .clicked()
+            {
                 self.generate(ctx);
             }
-            if ui.add_enabled(has_qr, egui::Button::new(tr("💾 Salvar QR Code", "💾 Save QR code"))).on_hover_text("Ctrl+S").clicked() {
+            if ui
+                .add_enabled(has_qr, egui::Button::new(tr("💾 Salvar QR Code", "💾 Save QR code")))
+                .on_hover_text("Ctrl+S")
+                .clicked()
+            {
                 self.save_qr();
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -336,9 +399,24 @@ impl App {
 
     fn status_box(&self, ui: &mut egui::Ui) {
         let (bg, fg, bd, msg) = match &self.status {
-            Status::Info(m) => (Color32::from_rgb(0xf3, 0xf4, 0xf6), Color32::from_rgb(0x37, 0x41, 0x51), Color32::from_rgb(0xd1, 0xd5, 0xdb), m),
-            Status::Ok(m) => (Color32::from_rgb(0xec, 0xfd, 0xf3), Color32::from_rgb(0x16, 0x65, 0x34), Color32::from_rgb(0x86, 0xef, 0xac), m),
-            Status::Error(m) => (Color32::from_rgb(0xfe, 0xf2, 0xf2), Color32::from_rgb(0x99, 0x1b, 0x1b), Color32::from_rgb(0xfc, 0xa5, 0xa5), m),
+            Status::Info(m) => (
+                Color32::from_rgb(0xf3, 0xf4, 0xf6),
+                Color32::from_rgb(0x37, 0x41, 0x51),
+                Color32::from_rgb(0xd1, 0xd5, 0xdb),
+                m,
+            ),
+            Status::Ok(m) => (
+                Color32::from_rgb(0xec, 0xfd, 0xf3),
+                Color32::from_rgb(0x16, 0x65, 0x34),
+                Color32::from_rgb(0x86, 0xef, 0xac),
+                m,
+            ),
+            Status::Error(m) => (
+                Color32::from_rgb(0xfe, 0xf2, 0xf2),
+                Color32::from_rgb(0x99, 0x1b, 0x1b),
+                Color32::from_rgb(0xfc, 0xa5, 0xa5),
+                m,
+            ),
         };
         egui::Frame::new()
             .fill(bg)
@@ -359,7 +437,12 @@ impl App {
         match &self.generated {
             Some(g) => {
                 let inner = egui::Rect::from_center_size(rect.center(), Vec2::splat(side - 24.0));
-                p.image(g.texture.id(), inner, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), Color32::WHITE);
+                p.image(
+                    g.texture.id(),
+                    inner,
+                    egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
+                    Color32::WHITE,
+                );
             }
             None => {
                 p.text(
@@ -460,7 +543,7 @@ impl eframe::App for App {
         self.camera_window(&ctx);
     }
 
-    fn on_exit(&mut self) {
+    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
         self.close_camera();
         self.config.window = self.window;
         self.config.save();
