@@ -1,1 +1,92 @@
 # my-tools
+
+[Português (Brasil)](README.pt-BR.md) | English
+
+[![CI](https://github.com/pedrojr/my-tools/actions/workflows/ci.yml/badge.svg)](https://github.com/pedrojr/my-tools/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+Small Windows desktop tools, written in Rust and shipped in a single installer. Every app has a Portuguese (default) and an English interface, and keeps its settings in a `config.json` inside its own folder.
+
+## The apps
+
+| | App | What it does |
+| --- | --- | --- |
+| <img src="json/assets/json.png" width="40" alt=""> | [JSON Formatter](json/README.md) | Formats, validates and compacts JSON side by side, with syntax highlighting and error position. |
+| <img src="qrcode/assets/qrcode.png" width="40" alt=""> | [QR Code Reader](qrcode/README.md) | Reads QR codes from images, the clipboard or the camera, and generates new ones from text. |
+| <img src="prtscn/assets/prtscn.png" width="40" alt=""> | [prtscn](prtscn/README.md) | Print Screen replacement with annotations and system design objects (servers, databases, queues and more). |
+| <img src="claude-use/assets/claude-use.png" width="40" alt=""> | [claude-use](claude-use/README.md) | Round widget with your Claude usage: session on the outer ring, week on the inner ring. |
+| <img src="gmeet/assets/gmeet.png" width="40" alt=""> | [gmeet](gmeet/README.md) | Opens each Google Meet call from Google Calendar in the right Chrome profile, five minutes before it starts. |
+
+### JSON Formatter
+
+![JSON Formatter](json/docs/screenshot.png)
+
+### QR Code Reader
+
+![QR Code Reader](qrcode/docs/screenshot.png)
+
+### prtscn
+
+![prtscn](prtscn/docs/demo.png)
+
+### claude-use
+
+![claude-use](claude-use/docs/widget-en.png)
+
+### gmeet
+
+![gmeet](gmeet/docs/menu-en.png)
+
+## Install
+
+Download `my-tools-setup-<version>.exe` from the [releases page](https://github.com/pedrojr/my-tools/releases) and run it. The installer:
+
+- installs for the current user only, without administrator rights, in `%LOCALAPPDATA%\Programs\my-tools`, one folder per app;
+- lets you pick which apps to install;
+- can start prtscn, claude-use and gmeet with Windows;
+- uses the language you pick in the installer as the starting language of the apps.
+
+The binaries are not code signed, so Windows SmartScreen asks for confirmation the first time.
+
+To uninstall, use "Installed apps" in Windows Settings. The uninstaller closes the running apps and removes their startup entries.
+
+## Language and settings
+
+Each app starts in Brazilian Portuguese. Switch to English from the app itself: the language picker in the toolbar (JSON Formatter, QR Code Reader) or the "Idioma / Language" submenu of the tray icon (prtscn, claude-use, gmeet).
+
+Settings are saved in `config.json` next to each executable, for example `%LOCALAPPDATA%\Programs\my-tools\prtscn\config.json`. If an app runs from a read-only folder, its settings go to `%APPDATA%\my-tools\<app>` instead. Each app's README lists its keys.
+
+## Build from source
+
+You need Windows and Rust (https://rustup.rs). Either the MSVC or the GNU toolchain works.
+
+```powershell
+git clone https://github.com/pedrojr/my-tools.git
+cd my-tools
+cargo build --release --workspace
+```
+
+The executables are written to `target\release`. To build the installer, install [Inno Setup 6](https://jrsoftware.org/isinfo.php) and run:
+
+```powershell
+& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=1.0.0 installer\my-tools.iss
+```
+
+The installer is written to `dist\`.
+
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| `crates/common` | Code shared by the apps: language, config location, start with Windows, single instance, tray icon |
+| `json`, `qrcode`, `prtscn`, `claude-use`, `gmeet` | One crate per app, each with its own README |
+| `installer/my-tools.iss` | Inno Setup script |
+| `.github/workflows/ci.yml` | Format, lint, test, release build and installer on every push; GitHub release on `v*` tags |
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Security reports go through [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE)
