@@ -108,20 +108,27 @@ pub fn fetch() -> Fetched {
         Ok(c) => c,
         Err(e) => return Fetched { plan: String::new(), usage: Err(e) },
     };
-    let agent = ureq::AgentBuilder::new().timeout(Duration::from_secs(15)).build();
+    let agent: ureq::Agent = ureq::Agent::config_builder()
+        .timeout_global(Some(Duration::from_secs(15)))
+        .http_status_as_error(false)
+        .build()
+        .into();
     let resp = agent
         .get(USAGE_URL)
-        .set("Authorization", &format!("Bearer {}", creds.access_token))
-        .set("anthropic-beta", "oauth-2025-04-20")
-        .set("Accept", "application/json")
-        .set("User-Agent", concat!("claude-use/", env!("CARGO_PKG_VERSION")))
+        .header("Authorization", &format!("Bearer {}", creds.access_token))
+        .header("anthropic-beta", "oauth-2025-04-20")
+        .header("Accept", "application/json")
+        .header("User-Agent", concat!("claude-use/", env!("CARGO_PKG_VERSION")))
         .call();
     let usage = match resp {
-        Ok(r) => r.into_json::<Usage>().map_err(|_| UsageError::BadReply),
-        Err(ureq::Error::Status(401, _)) => Err(UsageError::Expired),
-        Err(ureq::Error::Status(429, _)) => Err(UsageError::RateLimited),
-        Err(ureq::Error::Status(code, _)) => Err(UsageError::Http(code)),
-        Err(ureq::Error::Transport(_)) => Err(UsageError::Offline),
+        Ok(mut r) => match r.status().as_u16() {
+            200 => r.body_mut().read_json::<Usage>().map_err(|_| UsageError::BadReply),
+            401 => Err(UsageError::Expired),
+            429 => Err(UsageError::RateLimited),
+            code => Err(UsageError::Http(code)),
+        },
+        // Every transport failure (DNS, timeout, refused connection) means "offline".
+        Err(_) => Err(UsageError::Offline),
     };
     Fetched { plan: creds.subscription_type, usage }
 }

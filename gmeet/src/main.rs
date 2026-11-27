@@ -8,6 +8,7 @@ mod auth;
 mod browser;
 mod calendar;
 mod config;
+mod http;
 mod scheduler;
 mod store;
 

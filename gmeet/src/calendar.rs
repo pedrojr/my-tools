@@ -146,26 +146,26 @@ fn parse_page(json: &str) -> Result<(Vec<Event>, Option<String>), Error> {
 /// Events with a Meet link that end after `from` and start before `to`,
 /// ordered by start time, from the user's primary calendar.
 pub fn upcoming(token: &str, from: DateTime<Utc>, to: DateTime<Utc>) -> Result<Vec<Event>, Error> {
-    let agent = ureq::AgentBuilder::new().timeout(std::time::Duration::from_secs(30)).build();
+    let agent = crate::http::agent();
     let mut events = Vec::new();
     let mut page_token: Option<String> = None;
     loop {
         let mut req = agent
             .get(&format!("{BASE_URL}/calendars/primary/events"))
-            .set("Authorization", &format!("Bearer {token}"))
-            .query("timeMin", &from.to_rfc3339())
-            .query("timeMax", &to.to_rfc3339())
+            .header("Authorization", &format!("Bearer {token}"))
+            .query("timeMin", from.to_rfc3339())
+            .query("timeMax", to.to_rfc3339())
             .query("singleEvents", "true")
             .query("orderBy", "startTime")
             .query("maxResults", "100");
         if let Some(p) = &page_token {
             req = req.query("pageToken", p);
         }
-        let body = match req.call() {
-            Ok(r) => r.into_string().map_err(|e| Error::Other(e.to_string()))?,
-            Err(ureq::Error::Status(401, _)) => return Err(Error::Unauthorized),
-            Err(ureq::Error::Status(code, _)) => return Err(Error::Other(format!("calendar: API returned {code}"))),
-            Err(e) => return Err(Error::Other(e.to_string())),
+        let mut resp = req.call().map_err(|e| Error::Other(e.to_string()))?;
+        let body = match resp.status().as_u16() {
+            200 => resp.body_mut().read_to_string().map_err(|e| Error::Other(e.to_string()))?,
+            401 => return Err(Error::Unauthorized),
+            code => return Err(Error::Other(format!("calendar: API returned {code}"))),
         };
         let (mut page, next) = parse_page(&body)?;
         events.append(&mut page);

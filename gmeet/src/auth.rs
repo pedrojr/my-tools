@@ -270,26 +270,17 @@ pub fn login(client: &Client, cancel: &AtomicBool, open: impl Fn(&str)) -> Resul
 }
 
 fn token_request(form: &[(&str, &str)]) -> Result<Token, Error> {
-    let resp = ureq::post(TOKEN_URL).timeout(Duration::from_secs(30)).send_form(form);
-    match resp {
-        Ok(r) => {
-            let t: TokenReply = r.into_json().map_err(other)?;
-            Ok(Token {
-                access_token: t.access_token,
-                refresh_token: t.refresh_token,
-                expires_at: chrono::Utc::now().timestamp() + t.expires_in.max(60),
-            })
-        }
-        Err(ureq::Error::Status(_, r)) => {
-            let body = r.into_string().unwrap_or_default();
-            if body.contains("invalid_grant") {
-                Err(Error::Revoked)
-            } else {
-                Err(other(format!("token endpoint: {body}")))
-            }
-        }
-        Err(e) => Err(other(e)),
+    let mut resp = crate::http::agent().post(TOKEN_URL).send_form(form.iter().copied()).map_err(other)?;
+    if resp.status().is_success() {
+        let t: TokenReply = resp.body_mut().read_json().map_err(other)?;
+        return Ok(Token {
+            access_token: t.access_token,
+            refresh_token: t.refresh_token,
+            expires_at: chrono::Utc::now().timestamp() + t.expires_in.max(60),
+        });
     }
+    let body = resp.body_mut().read_to_string().unwrap_or_default();
+    if body.contains("invalid_grant") { Err(Error::Revoked) } else { Err(other(format!("token endpoint: {body}"))) }
 }
 
 /// Returns a valid access token, refreshing it when it expired.
@@ -327,13 +318,15 @@ pub fn email(token: &Token) -> Result<String, Error> {
         #[serde(default)]
         email: String,
     }
-    let info: Info = ureq::get(USERINFO_URL)
-        .timeout(Duration::from_secs(30))
-        .set("Authorization", &format!("Bearer {}", token.access_token))
+    let mut resp = crate::http::agent()
+        .get(USERINFO_URL)
+        .header("Authorization", &format!("Bearer {}", token.access_token))
         .call()
-        .map_err(other)?
-        .into_json()
         .map_err(other)?;
+    if !resp.status().is_success() {
+        return Err(other(format!("userinfo returned {}", resp.status())));
+    }
+    let info: Info = resp.body_mut().read_json().map_err(other)?;
     if info.email.is_empty() { Err(other("userinfo has no email")) } else { Ok(info.email) }
 }
 
