@@ -468,16 +468,7 @@ pub fn desenhar(
         let (bw, bh) = (tw + 2.0 * pad, th + pad * 0.8);
         render::rr_preenchido(px, bx, by, bw, bh, bh.min(tamanho_rotulo) * 0.45, Cor::rgba(255, 255, 255, 235));
         render::rr_contorno(px, bx, by, bw, bh, bh.min(tamanho_rotulo) * 0.45, Cor::hex(0xE2E8F0), 1.0);
-        fontes.desenhar(
-            px,
-            rotulo,
-            cx - tw / 2.0,
-            by + pad * 0.4,
-            tamanho_rotulo,
-            Cor::hex(0x1E293B),
-            true,
-            None,
-        );
+        fontes.desenhar(px, rotulo, cx - tw / 2.0, by + pad * 0.4, tamanho_rotulo, Cor::hex(0x1E293B), true, None);
         limites = limites.unir(bx, by, bw, bh);
     }
     limites

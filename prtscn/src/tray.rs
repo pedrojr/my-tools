@@ -9,7 +9,7 @@ use windows_sys::Win32::Graphics::Gdi::*;
 use windows_sys::Win32::UI::Shell::*;
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
-use common::{Lang, tr};
+use common::{tr, Lang};
 
 use crate::config::Config;
 use crate::render::{self, Cor};
@@ -30,7 +30,6 @@ pub const CMD_IDIOMA_PT: usize = 20;
 pub const CMD_IDIOMA_EN: usize = 21;
 
 static JANELA: AtomicPtr<core::ffi::c_void> = AtomicPtr::new(null_mut());
-
 
 fn dados_icone(janela: HWND) -> NOTIFYICONDATAW {
     let mut nid: NOTIFYICONDATAW = unsafe { std::mem::zeroed() };
@@ -69,7 +68,10 @@ pub fn criar(janela: HWND) -> bool {
 
 /// Texto ao passar o mouse sobre o ícone.
 fn dica() -> &'static str {
-    tr("prtscn: PrtScn seleciona área, Ctrl+PrtScn tela inteira", "prtscn: PrtScn selects an area, Ctrl+PrtScn the full screen")
+    tr(
+        "prtscn: PrtScn seleciona área, Ctrl+PrtScn tela inteira",
+        "prtscn: PrtScn selects an area, Ctrl+PrtScn the full screen",
+    )
 }
 
 /// Atualiza a dica do ícone depois de trocar o idioma.

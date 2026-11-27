@@ -1,5 +1,8 @@
 //! Notification-area (system tray) icon and popup menu, on plain Win32.
 
+// Window and icon handles are opaque values passed to Win32, never dereferenced here.
+#![allow(clippy::not_unsafe_ptr_arg_deref)]
+
 use std::ptr::{null, null_mut};
 
 use windows_sys::Win32::Foundation::{HWND, POINT};
@@ -174,7 +177,7 @@ pub fn icon_from_rgba(width: u32, height: u32, rgba: &[u8]) -> HICON {
             return null_mut();
         }
         let dst = std::slice::from_raw_parts_mut(bits as *mut u8, (width * height * 4) as usize);
-        for (d, s) in dst.chunks_exact_mut(4).zip(rgba.chunks_exact(4)) {
+        for (d, s) in dst.as_chunks_mut::<4>().0.iter_mut().zip(rgba.as_chunks::<4>().0) {
             d[0] = s[2];
             d[1] = s[1];
             d[2] = s[0];

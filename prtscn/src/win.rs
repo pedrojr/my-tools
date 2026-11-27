@@ -66,14 +66,7 @@ pub fn abrir(caminho: &Path) {
     let verbo = wide("open");
     let alvo = wide(caminho);
     unsafe {
-        ShellExecuteW(
-            null_mut(),
-            verbo.as_ptr(),
-            alvo.as_ptr(),
-            std::ptr::null(),
-            std::ptr::null(),
-            SW_SHOWNORMAL,
-        );
+        ShellExecuteW(null_mut(), verbo.as_ptr(), alvo.as_ptr(), std::ptr::null(), std::ptr::null(), SW_SHOWNORMAL);
     }
 }
 
@@ -83,10 +76,7 @@ pub fn carimbo_de_tempo() -> String {
         let mut t = std::mem::zeroed();
         GetLocalTime(&mut t);
         let t: windows_sys::Win32::Foundation::SYSTEMTIME = t;
-        format!(
-            "{:04}-{:02}-{:02}_{:02}-{:02}-{:02}",
-            t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond
-        )
+        format!("{:04}-{:02}-{:02}_{:02}-{:02}-{:02}", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond)
     }
 }
 

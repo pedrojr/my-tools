@@ -60,34 +60,22 @@ impl Fontes {
 
     /// Altura de uma linha.
     pub fn altura_linha(&self, tamanho: f32) -> f32 {
-        self.fonte(false)
-            .horizontal_line_metrics(tamanho)
-            .map(|m| m.new_line_size)
-            .unwrap_or(tamanho * 1.3)
+        self.fonte(false).horizontal_line_metrics(tamanho).map(|m| m.new_line_size).unwrap_or(tamanho * 1.3)
     }
 
     fn ascendente(&self, negrito: bool, tamanho: f32) -> f32 {
-        self.fonte(negrito)
-            .horizontal_line_metrics(tamanho)
-            .map(|m| m.ascent)
-            .unwrap_or(tamanho)
+        self.fonte(negrito).horizontal_line_metrics(tamanho).map(|m| m.ascent).unwrap_or(tamanho)
     }
 
     /// Largura de uma linha de texto (sem quebras).
     pub fn largura(&self, texto: &str, tamanho: f32, negrito: bool) -> f32 {
-        texto
-            .chars()
-            .map(|c| self.fonte(negrito).metrics(c, tamanho).advance_width)
-            .sum()
+        texto.chars().map(|c| self.fonte(negrito).metrics(c, tamanho).advance_width).sum()
     }
 
     /// Largura e altura de um texto com várias linhas.
     pub fn medir(&self, texto: &str, tamanho: f32, negrito: bool) -> (f32, f32) {
         let linhas: Vec<&str> = texto.split('\n').collect();
-        let w = linhas
-            .iter()
-            .map(|l| self.largura(l, tamanho, negrito))
-            .fold(0.0, f32::max);
+        let w = linhas.iter().map(|l| self.largura(l, tamanho, negrito)).fold(0.0, f32::max);
         (w, linhas.len() as f32 * self.altura_linha(tamanho))
     }
 

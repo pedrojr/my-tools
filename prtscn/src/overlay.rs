@@ -262,7 +262,7 @@ fn escurecer(fundo: &Pixmap) -> Pixmap {
     let (gr, gg, gb) = (30u32, 32u32, 38u32);
     let a = 150u32; // ~59%
     let inv = 255 - a;
-    for p in px.data_mut().chunks_exact_mut(4) {
+    for p in px.data_mut().as_chunks_mut::<4>().0 {
         // BGRA
         p[0] = ((p[0] as u32 * inv + gb * a) / 255) as u8;
         p[1] = ((p[1] as u32 * inv + gg * a) / 255) as u8;
@@ -678,15 +678,15 @@ impl Overlay {
             if self.edicao.is_none() {
                 self.snapshot();
             }
-            match self.anotacoes.get_mut(i) {
-                Some(
-                    Anotacao::Lapis { cor: c, .. }
-                    | Anotacao::Linha { cor: c, .. }
-                    | Anotacao::Seta { cor: c, .. }
-                    | Anotacao::Retangulo { cor: c, .. }
-                    | Anotacao::Texto { cor: c, .. },
-                ) => *c = cor,
-                _ => {}
+            if let Some(
+                Anotacao::Lapis { cor: c, .. }
+                | Anotacao::Linha { cor: c, .. }
+                | Anotacao::Seta { cor: c, .. }
+                | Anotacao::Retangulo { cor: c, .. }
+                | Anotacao::Texto { cor: c, .. },
+            ) = self.anotacoes.get_mut(i)
+            {
+                *c = cor
             }
             self.camada_suja = true;
         }
@@ -718,7 +718,7 @@ impl Overlay {
 
     fn sobre_barra(&self, x: f32, y: f32) -> bool {
         self.barra.sobre_fundo(x, y, self.abertura)
-            || self.popup.map_or(false, |p| self.barra.caixa_popup(p, 0.0, 0.0).contem(x, y))
+            || self.popup.is_some_and(|p| self.barra.caixa_popup(p, 0.0, 0.0).contem(x, y))
     }
 
     fn mover_mouse(&mut self, (x, y): (f32, f32)) {
@@ -782,7 +782,8 @@ impl Overlay {
                         };
                         let is_ret = matches!(a, Anotacao::Retangulo { .. });
                         let nb = restringir(a0, (x, y), is_ret);
-                        if let Anotacao::Linha { b, .. } | Anotacao::Seta { b, .. } | Anotacao::Retangulo { b, .. } = a {
+                        if let Anotacao::Linha { b, .. } | Anotacao::Seta { b, .. } | Anotacao::Retangulo { b, .. } = a
+                        {
                             *b = nb;
                         }
                     }
@@ -845,7 +846,7 @@ impl Overlay {
         // 3. Clique fora do texto em edição termina a edição.
         if let Some(ed) = &self.edicao {
             let idx = ed.idx;
-            let dentro = self.anotacoes.get(idx).map_or(false, |a| a.acerta(&self.fontes, x, y));
+            let dentro = self.anotacoes.get(idx).is_some_and(|a| a.acerta(&self.fontes, x, y));
             if !dentro {
                 self.terminar_edicao();
                 if self.ferramenta == Some(Ferramenta::Texto) {
@@ -911,13 +912,19 @@ impl Overlay {
                     Arrasto::Desenhando(Anotacao::Retangulo { a: (x, y), b: (x, y), cor, espessura: esp, arredondado });
             }
             Some(Ferramenta::Texto) => {
-                if let Some(i) = self.anotacao_em(x, y).filter(|&i| matches!(self.anotacoes[i], Anotacao::Texto { .. })) {
+                if let Some(i) = self.anotacao_em(x, y).filter(|&i| matches!(self.anotacoes[i], Anotacao::Texto { .. }))
+                {
                     self.iniciar_edicao(i, false);
                 } else {
                     let tam = self.tamanho_texto();
                     let lh = self.fontes.altura_linha(tam);
                     self.snapshot();
-                    self.anotacoes.push(Anotacao::Texto { pos: (x, y - lh / 2.0), texto: String::new(), cor, tamanho: tam });
+                    self.anotacoes.push(Anotacao::Texto {
+                        pos: (x, y - lh / 2.0),
+                        texto: String::new(),
+                        cor,
+                        tamanho: tam,
+                    });
                     self.edicao = Some(Edicao { idx: self.anotacoes.len() - 1, substituir: false });
                     self.camada_suja = true;
                 }
@@ -1041,7 +1048,7 @@ impl Overlay {
             } else {
                 IDC_SIZENESW
             }
-        } else if self.sel.map_or(false, |s| s.normalizada().contem(x, y)) {
+        } else if self.sel.is_some_and(|s| s.normalizada().contem(x, y)) {
             match self.ferramenta {
                 Some(Ferramenta::Texto) => IDC_IBEAM,
                 Some(Ferramenta::Selecionar) => {
@@ -1173,7 +1180,7 @@ impl Overlay {
             self.terminar_edicao();
         } else if !matches!(self.arrasto, Arrasto::Nenhum) {
             if let Arrasto::Selecionando { .. } = self.arrasto {
-                if self.sel.map_or(true, |s| s.normalizada().w() < 3.0 || s.normalizada().h() < 3.0) {
+                if self.sel.is_none_or(|s| s.normalizada().w() < 3.0 || s.normalizada().h() < 3.0) {
                     self.sel = None;
                 }
             }
@@ -1318,7 +1325,10 @@ impl Overlay {
                 if self.cfg.copiar_para_area_de_transferencia {
                     save::copiar_para_area_de_transferencia(self.hwnd, &img);
                 }
-                crate::tray::notificar(&self.cfg, &format!("{} {}", common::tr("Salvo em", "Saved to"), destino.display()));
+                crate::tray::notificar(
+                    &self.cfg,
+                    &format!("{} {}", common::tr("Salvo em", "Saved to"), destino.display()),
+                );
                 self.fechar();
             }
             Err(e) => {
@@ -1474,7 +1484,12 @@ impl Overlay {
                         let tw = self.fontes.largura(rotulo, *tamanho, true);
                         let pad = tamanho * 0.45;
                         let by = centro.1 + lado / 2.0 + lado * 0.1;
-                        (centro.0 + tw / 2.0 + 1.0, by + pad * 0.4, self.fontes.altura_linha(*tamanho), Cor::hex(0x1E293B))
+                        (
+                            centro.0 + tw / 2.0 + 1.0,
+                            by + pad * 0.4,
+                            self.fontes.altura_linha(*tamanho),
+                            Cor::hex(0x1E293B),
+                        )
                     }
                     _ => return,
                 };
@@ -1516,12 +1531,22 @@ impl Overlay {
         }
         let bx = sel.x0.clamp(2.0, self.w as f32 - bw - 2.0);
         render::rr_preenchido(&mut self.quadro, bx, by, bw, bh, 5.0 * s, Cor::rgba(15, 23, 42, 220));
-        self.fontes.desenhar(&mut self.quadro, &texto, bx + pad, by + pad * 0.3, tam, Cor::rgb(255, 255, 255), true, None);
+        self.fontes.desenhar(
+            &mut self.quadro,
+            &texto,
+            bx + pad,
+            by + pad * 0.3,
+            tam,
+            Cor::rgb(255, 255, 255),
+            true,
+            None,
+        );
     }
 
     fn desenhar_dica_inicial(&mut self) {
         let s = self.escala;
-        let texto = common::tr("Arraste para selecionar a área  ·  Esc cancela", "Drag to select an area  ·  Esc cancels");
+        let texto =
+            common::tr("Arraste para selecionar a área  ·  Esc cancela", "Drag to select an area  ·  Esc cancels");
         let tam = 14.0 * s;
         let (tw, th) = self.fontes.medir(texto, tam, false);
         let pad = 12.0 * s;
@@ -1529,7 +1554,16 @@ impl Overlay {
         let x = (self.w as f32 - w) / 2.0;
         let y = self.h as f32 - h - 48.0 * s;
         render::rr_preenchido(&mut self.quadro, x, y, w, h, h / 2.0, Cor::rgba(15, 23, 42, 200));
-        self.fontes.desenhar(&mut self.quadro, texto, x + pad, y + pad / 2.0, tam, Cor::rgb(255, 255, 255), false, None);
+        self.fontes.desenhar(
+            &mut self.quadro,
+            texto,
+            x + pad,
+            y + pad / 2.0,
+            tam,
+            Cor::rgb(255, 255, 255),
+            false,
+            None,
+        );
     }
 
     fn desenhar_aviso(&mut self) {
@@ -1542,7 +1576,16 @@ impl Overlay {
         let x = (self.mouse.0 + 18.0 * s).min(self.w as f32 - w - 4.0);
         let y = (self.mouse.1 + 18.0 * s).min(self.h as f32 - h - 4.0);
         render::rr_preenchido(&mut self.quadro, x, y, w, h, 6.0 * s, Cor::rgba(15, 23, 42, 220));
-        self.fontes.desenhar(&mut self.quadro, &texto, x + pad, y + pad / 2.0, tam, Cor::rgb(255, 255, 255), true, None);
+        self.fontes.desenhar(
+            &mut self.quadro,
+            &texto,
+            x + pad,
+            y + pad / 2.0,
+            tam,
+            Cor::rgb(255, 255, 255),
+            true,
+            None,
+        );
     }
 }
 

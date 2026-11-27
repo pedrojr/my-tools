@@ -2,8 +2,8 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use eframe::egui::{
-    self, Align, Color32, CornerRadius, CursorIcon, FontId, Frame, Layout, Margin, Rect,
-    RichText, ScrollArea, Sense, Stroke, TextBuffer, TextEdit, Ui, UiBuilder, Vec2,
+    self, Align, Color32, CornerRadius, CursorIcon, FontId, Frame, Layout, Margin, Rect, RichText, ScrollArea, Sense,
+    Stroke, TextBuffer, TextEdit, Ui, UiBuilder, Vec2,
 };
 
 use common::{Lang, tr};
@@ -62,23 +62,13 @@ impl JsonApp {
     }
 
     fn apply_style(&self, ctx: &egui::Context) {
-        ctx.set_theme(if self.dark {
-            egui::Theme::Dark
-        } else {
-            egui::Theme::Light
-        });
+        ctx.set_theme(if self.dark { egui::Theme::Dark } else { egui::Theme::Light });
         ctx.all_styles_mut(|style| {
             style.spacing.item_spacing = Vec2::new(8.0, 6.0);
             style.spacing.button_padding = Vec2::new(10.0, 5.0);
             let r = CornerRadius::same(6);
             let w = &mut style.visuals.widgets;
-            for state in [
-                &mut w.noninteractive,
-                &mut w.inactive,
-                &mut w.hovered,
-                &mut w.active,
-                &mut w.open,
-            ] {
+            for state in [&mut w.noninteractive, &mut w.inactive, &mut w.hovered, &mut w.active, &mut w.open] {
                 state.corner_radius = r;
             }
         });
@@ -209,13 +199,11 @@ impl JsonApp {
 
                 ui.separator();
                 let before = self.indent;
-                egui::ComboBox::from_id_salt("indent")
-                    .selected_text(self.indent.label())
-                    .show_ui(ui, |ui| {
-                        for i in Indent::ALL {
-                            ui.selectable_value(&mut self.indent, i, i.label());
-                        }
-                    });
+                egui::ComboBox::from_id_salt("indent").selected_text(self.indent.label()).show_ui(ui, |ui| {
+                    for i in Indent::ALL {
+                        ui.selectable_value(&mut self.indent, i, i.label());
+                    }
+                });
                 ui.label(tr("Indentação:", "Indentation:"));
                 if before != self.indent {
                     self.refresh();
@@ -227,7 +215,10 @@ impl JsonApp {
     fn status_bar(&mut self, ui: &mut Ui) {
         ui.horizontal(|ui| {
             if self.input.trim().is_empty() {
-                ui.weak(tr("Cole ou arraste um arquivo JSON no painel da esquerda", "Paste or drop a JSON file in the left panel"));
+                ui.weak(tr(
+                    "Cole ou arraste um arquivo JSON no painel da esquerda",
+                    "Paste or drop a JSON file in the left panel",
+                ));
             } else if let Some(err) = &self.error {
                 ui.colored_label(error_color(self.dark), format!("✖ {err}"));
             } else {
@@ -263,7 +254,13 @@ impl JsonApp {
             let compact = ui.available_width() < 540.0;
             ui.label(RichText::new(tr("Entrada", "Input")).strong());
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if tool_button(ui, compact, "💾", tr("Salvar", "Save"), tr("Salvar a entrada em arquivo", "Save the input to a file")) {
+                if tool_button(
+                    ui,
+                    compact,
+                    "💾",
+                    tr("Salvar", "Save"),
+                    tr("Salvar a entrada em arquivo", "Save the input to a file"),
+                ) {
                     self.save(ui, self.input.clone(), tr("entrada.json", "input.json"));
                 }
                 if tool_button(ui, compact, "📋", tr("Copiar", "Copy"), tr("Copiar a entrada", "Copy the input")) {
@@ -281,7 +278,13 @@ impl JsonApp {
                 {
                     self.load_file(ui, path);
                 }
-                if tool_button(ui, compact, "⇥", tr("Compactar", "Compact"), tr("Remove espaços, tabs e quebras de linha", "Removes spaces, tabs and line breaks")) {
+                if tool_button(
+                    ui,
+                    compact,
+                    "⇥",
+                    tr("Compactar", "Compact"),
+                    tr("Remove espaços, tabs e quebras de linha", "Removes spaces, tabs and line breaks"),
+                ) {
                     self.compact_input(ui);
                 }
             });
@@ -306,10 +309,22 @@ impl JsonApp {
             let compact = ui.available_width() < 380.0;
             ui.label(RichText::new(tr("Formatado", "Formatted")).strong());
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if tool_button(ui, compact, "💾", tr("Salvar", "Save"), tr("Salvar o JSON formatado", "Save the formatted JSON")) {
+                if tool_button(
+                    ui,
+                    compact,
+                    "💾",
+                    tr("Salvar", "Save"),
+                    tr("Salvar o JSON formatado", "Save the formatted JSON"),
+                ) {
                     self.save(ui, self.output.clone(), tr("formatado.json", "formatted.json"));
                 }
-                if tool_button(ui, compact, "📋", tr("Copiar", "Copy"), tr("Copiar o JSON formatado", "Copy the formatted JSON")) {
+                if tool_button(
+                    ui,
+                    compact,
+                    "📋",
+                    tr("Copiar", "Copy"),
+                    tr("Copiar o JSON formatado", "Copy the formatted JSON"),
+                ) {
                     self.copy(ui, self.output.clone());
                 }
                 if tool_button(ui, compact, "🗑", tr("Limpar", "Clear"), tr("Limpar a saída", "Clear the output")) {
@@ -335,10 +350,7 @@ impl JsonApp {
         let left_w = usable * self.split;
 
         let left = Rect::from_min_size(rect.min, Vec2::new(left_w, rect.height()));
-        let handle = Rect::from_min_size(
-            egui::pos2(left.right(), rect.top()),
-            Vec2::new(HANDLE_WIDTH, rect.height()),
-        );
+        let handle = Rect::from_min_size(egui::pos2(left.right(), rect.top()), Vec2::new(HANDLE_WIDTH, rect.height()));
         let right = Rect::from_min_max(egui::pos2(handle.right(), rect.top()), rect.max);
 
         let resp = ui.interact(handle, ui.scope_id().with("splitter"), Sense::click_and_drag());
@@ -354,17 +366,16 @@ impl JsonApp {
             ui.ctx().set_cursor_icon(CursorIcon::ResizeHorizontal);
         }
         let active = resp.hovered() || resp.dragged();
-        let color = if active {
-            accent(self.dark)
-        } else {
-            ui.visuals().widgets.noninteractive.bg_stroke.color
-        };
+        let color = if active { accent(self.dark) } else { ui.visuals().widgets.noninteractive.bg_stroke.color };
         let pill = Rect::from_center_size(
             handle.center(),
             Vec2::new(if active { 4.0 } else { 3.0 }, 48.0_f32.min(rect.height())),
         );
         ui.painter().rect_filled(pill, CornerRadius::same(2), color);
-        resp.on_hover_text(tr("Arraste para redimensionar · duplo clique para centralizar", "Drag to resize · double-click to center"));
+        resp.on_hover_text(tr(
+            "Arraste para redimensionar · duplo clique para centralizar",
+            "Drag to resize · double-click to center",
+        ));
 
         ui.scope_builder(UiBuilder::new().max_rect(left), |ui| self.left_pane(ui));
         ui.scope_builder(UiBuilder::new().max_rect(right), |ui| self.right_pane(ui));
@@ -396,10 +407,8 @@ impl eframe::App for JsonApp {
         // Destaque visual ao arrastar um arquivo sobre a janela.
         if ui.input(|i| !i.raw.hovered_files.is_empty()) {
             let screen = ui.ctx().content_rect();
-            let painter = ui.ctx().layer_painter(egui::LayerId::new(
-                egui::Order::Foreground,
-                egui::Id::unique("drop_overlay"),
-            ));
+            let painter =
+                ui.ctx().layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::unique("drop_overlay")));
             painter.rect_filled(screen, 0.0, Color32::from_black_alpha(160));
             painter.text(
                 screen.center(),
@@ -413,20 +422,8 @@ impl eframe::App for JsonApp {
 }
 
 /// Editor de código com realce de sintaxe. Retorna `true` se o texto mudou.
-fn editor(
-    ui: &mut Ui,
-    id: &str,
-    text: &mut String,
-    memo: &mut Memo,
-    dark: bool,
-    font_size: f32,
-    hint: &str,
-) -> bool {
-    let bg = if dark {
-        Color32::from_rgb(0x16, 0x19, 0x1e)
-    } else {
-        Color32::from_rgb(0xfb, 0xfc, 0xfd)
-    };
+fn editor(ui: &mut Ui, id: &str, text: &mut String, memo: &mut Memo, dark: bool, font_size: f32, hint: &str) -> bool {
+    let bg = if dark { Color32::from_rgb(0x16, 0x19, 0x1e) } else { Color32::from_rgb(0xfb, 0xfc, 0xfd) };
     let mut changed = false;
     Frame::new()
         .fill(bg)
@@ -434,28 +431,25 @@ fn editor(
         .corner_radius(CornerRadius::same(8))
         .inner_margin(Margin::same(8))
         .show(ui, |ui| {
-            ScrollArea::both()
-                .id_salt(id)
-                .auto_shrink([false, false])
-                .show(ui, |ui| {
-                    let font = FontId::monospace(font_size);
-                    let mut layouter = |ui: &Ui, buf: &dyn TextBuffer, _wrap: f32| {
-                        let job = memo.get(buf.as_str(), font.clone(), dark);
-                        ui.fonts_mut(|f| f.layout_job(job))
-                    };
-                    let resp = ui.add(
-                        TextEdit::multiline(text)
-                            .id_salt(id)
-                            .code_editor()
-                            .font(FontId::monospace(font_size))
-                            .frame(Frame::NONE)
-                            .desired_width(f32::INFINITY)
-                            .min_size(ui.available_size())
-                            .hint_text(hint)
-                            .layouter(&mut layouter),
-                    );
-                    changed = resp.changed();
-                });
+            ScrollArea::both().id_salt(id).auto_shrink([false, false]).show(ui, |ui| {
+                let font = FontId::monospace(font_size);
+                let mut layouter = |ui: &Ui, buf: &dyn TextBuffer, _wrap: f32| {
+                    let job = memo.get(buf.as_str(), font.clone(), dark);
+                    ui.fonts_mut(|f| f.layout_job(job))
+                };
+                let resp = ui.add(
+                    TextEdit::multiline(text)
+                        .id_salt(id)
+                        .code_editor()
+                        .font(FontId::monospace(font_size))
+                        .frame(Frame::NONE)
+                        .desired_width(f32::INFINITY)
+                        .min_size(ui.available_size())
+                        .hint_text(hint)
+                        .layouter(&mut layouter),
+                );
+                changed = resp.changed();
+            });
         });
     changed
 }
@@ -467,27 +461,15 @@ fn tool_button(ui: &mut Ui, compact: bool, icon: &str, label: &str, hint: &str) 
 }
 
 fn accent(dark: bool) -> Color32 {
-    if dark {
-        Color32::from_rgb(0x5b, 0xa8, 0xff)
-    } else {
-        Color32::from_rgb(0x1f, 0x6f, 0xeb)
-    }
+    if dark { Color32::from_rgb(0x5b, 0xa8, 0xff) } else { Color32::from_rgb(0x1f, 0x6f, 0xeb) }
 }
 
 fn ok_color(dark: bool) -> Color32 {
-    if dark {
-        Color32::from_rgb(0x6f, 0xd0, 0x8c)
-    } else {
-        Color32::from_rgb(0x1a, 0x7f, 0x37)
-    }
+    if dark { Color32::from_rgb(0x6f, 0xd0, 0x8c) } else { Color32::from_rgb(0x1a, 0x7f, 0x37) }
 }
 
 fn error_color(dark: bool) -> Color32 {
-    if dark {
-        Color32::from_rgb(0xff, 0x7b, 0x72)
-    } else {
-        Color32::from_rgb(0xcf, 0x22, 0x2e)
-    }
+    if dark { Color32::from_rgb(0xff, 0x7b, 0x72) } else { Color32::from_rgb(0xcf, 0x22, 0x2e) }
 }
 
 fn human_size(bytes: usize) -> String {
@@ -499,7 +481,5 @@ fn human_size(bytes: usize) -> String {
 }
 
 fn file_name(path: &std::path::Path) -> String {
-    path.file_name()
-        .map(|n| n.to_string_lossy().into_owned())
-        .unwrap_or_else(|| path.display().to_string())
+    path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| path.display().to_string())
 }

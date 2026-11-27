@@ -23,25 +23,67 @@ pub fn gerar(caminho: &str, fontes: &Fontes) {
     // Escurece fora da seleção.
     let sel = (520.0f32, 300.0f32, 1020.0f32, 560.0f32);
     let mut escuro = px.clone();
-    for p in escuro.data_mut().chunks_exact_mut(4) {
+    for p in escuro.data_mut().as_chunks_mut::<4>().0 {
         p[0] = ((p[0] as u32 * 105 + 38 * 150) / 255) as u8;
         p[1] = ((p[1] as u32 * 105 + 32 * 150) / 255) as u8;
         p[2] = ((p[2] as u32 * 105 + 30 * 150) / 255) as u8;
     }
 
     let anot = vec![
-        Anotacao::Objeto { tipo: objects::Tipo::Usuario, centro: (600.0, 420.0), lado: 64.0, rotulo: "Cliente".into(), tamanho: 13.0 },
-        Anotacao::Objeto { tipo: objects::Tipo::LoadBalancer, centro: (760.0, 420.0), lado: 64.0, rotulo: "Load balancer".into(), tamanho: 13.0 },
-        Anotacao::Objeto { tipo: objects::Tipo::Servidor, centro: (920.0, 360.0), lado: 64.0, rotulo: "API".into(), tamanho: 13.0 },
-        Anotacao::Objeto { tipo: objects::Tipo::BancoDeDados, centro: (1080.0, 360.0), lado: 64.0, rotulo: "Postgres".into(), tamanho: 13.0 },
-        Anotacao::Objeto { tipo: objects::Tipo::Cache, centro: (920.0, 520.0), lado: 64.0, rotulo: "Redis".into(), tamanho: 13.0 },
-        Anotacao::Objeto { tipo: objects::Tipo::Fila, centro: (1080.0, 520.0), lado: 64.0, rotulo: "Fila".into(), tamanho: 13.0 },
+        Anotacao::Objeto {
+            tipo: objects::Tipo::Usuario,
+            centro: (600.0, 420.0),
+            lado: 64.0,
+            rotulo: "Cliente".into(),
+            tamanho: 13.0,
+        },
+        Anotacao::Objeto {
+            tipo: objects::Tipo::LoadBalancer,
+            centro: (760.0, 420.0),
+            lado: 64.0,
+            rotulo: "Load balancer".into(),
+            tamanho: 13.0,
+        },
+        Anotacao::Objeto {
+            tipo: objects::Tipo::Servidor,
+            centro: (920.0, 360.0),
+            lado: 64.0,
+            rotulo: "API".into(),
+            tamanho: 13.0,
+        },
+        Anotacao::Objeto {
+            tipo: objects::Tipo::BancoDeDados,
+            centro: (1080.0, 360.0),
+            lado: 64.0,
+            rotulo: "Postgres".into(),
+            tamanho: 13.0,
+        },
+        Anotacao::Objeto {
+            tipo: objects::Tipo::Cache,
+            centro: (920.0, 520.0),
+            lado: 64.0,
+            rotulo: "Redis".into(),
+            tamanho: 13.0,
+        },
+        Anotacao::Objeto {
+            tipo: objects::Tipo::Fila,
+            centro: (1080.0, 520.0),
+            lado: 64.0,
+            rotulo: "Fila".into(),
+            tamanho: 13.0,
+        },
         Anotacao::Seta { a: (636.0, 420.0), b: (722.0, 420.0), cor: Cor::hex(0x334155), espessura: 2.5 },
         Anotacao::Seta { a: (796.0, 410.0), b: (884.0, 370.0), cor: Cor::hex(0x334155), espessura: 2.5 },
         Anotacao::Seta { a: (956.0, 360.0), b: (1044.0, 360.0), cor: Cor::hex(0x334155), espessura: 2.5 },
         Anotacao::Linha { a: (920.0, 426.0), b: (920.0, 482.0), cor: Cor::hex(0x334155), espessura: 2.5 },
         Anotacao::Seta { a: (950.0, 394.0), b: (1048.0, 486.0), cor: Cor::hex(0x334155), espessura: 2.5 },
-        Anotacao::Retangulo { a: (860.0, 300.0), b: (1150.0, 600.0), cor: Cor::hex(0xEF4444), espessura: 3.0, arredondado: true },
+        Anotacao::Retangulo {
+            a: (860.0, 300.0),
+            b: (1150.0, 600.0),
+            cor: Cor::hex(0xEF4444),
+            espessura: 3.0,
+            arredondado: true,
+        },
         Anotacao::Texto { pos: (870.0, 610.0), texto: "Backend".into(), cor: Cor::hex(0xEF4444), tamanho: 20.0 },
         Anotacao::Lapis {
             pontos: (0..40).map(|i| (560.0 + i as f32 * 5.0, 520.0 + (i as f32 * 0.4).sin() * 14.0)).collect(),
@@ -66,7 +108,9 @@ pub fn gerar(caminho: &str, fontes: &Fontes) {
             dst[o..o + (x1 - x0) * 4].copy_from_slice(&src[o..o + (x1 - x0) * 4]);
         }
     }
-    if let Some(p) = render::retangulo_arredondado(sel_full.0, sel_full.1, sel_full.2 - sel_full.0, sel_full.3 - sel_full.1, 0.0) {
+    if let Some(p) =
+        render::retangulo_arredondado(sel_full.0, sel_full.1, sel_full.2 - sel_full.0, sel_full.3 - sel_full.1, 0.0)
+    {
         render::contornar(&mut quadro, &p, Cor::hex(0x6366F1), 1.5, None);
     }
 
@@ -97,7 +141,8 @@ pub fn gerar(caminho: &str, fontes: &Fontes) {
     // Segunda imagem: popup de cores e dica.
     let mut q2 = Pixmap::new(w, 260).unwrap();
     render::rr_preenchido(&mut q2, 0.0, 0.0, w as f32, 260.0, 0.0, Cor::hex(0x334155));
-    let estado2 = EstadoBarra { popup: Some(Popup::Cores), ferramenta: Some(Ferramenta::Seta), hover_popup: Some(5), ..estado };
+    let estado2 =
+        EstadoBarra { popup: Some(Popup::Cores), ferramenta: Some(Ferramenta::Seta), hover_popup: Some(5), ..estado };
     barra.desenhar(&mut q2, fontes, &estado2);
     let rgba = crate::capture::bgra_para_rgba(&q2);
     let arq = std::fs::File::create(caminho.replace(".png", "_cores.png")).unwrap();

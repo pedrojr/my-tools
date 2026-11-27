@@ -68,7 +68,10 @@ impl Item {
             Item::EspessuraMais => common::tr("Aumentar espessura (])", "Thicker line (])"),
             Item::Fundo => {
                 if fundo_cinza {
-                    common::tr("Fundo cinza ativo: clique para voltar ao print (G)", "Gray background on: click to go back to the screenshot (G)")
+                    common::tr(
+                        "Fundo cinza ativo: clique para voltar ao print (G)",
+                        "Gray background on: click to go back to the screenshot (G)",
+                    )
                 } else {
                     common::tr("Fundo cinza para desenhar (G)", "Gray background to draw on (G)")
                 }
@@ -80,8 +83,12 @@ impl Item {
             Item::Desfazer => common::tr("Desfazer (Ctrl+Z)", "Undo (Ctrl+Z)"),
             Item::Refazer => common::tr("Refazer (Ctrl+Y)", "Redo (Ctrl+Y)"),
             Item::Copiar => common::tr("Copiar (Ctrl+C)", "Copy (Ctrl+C)"),
-            Item::Salvar => common::tr("Salvar na pasta padrão (Ctrl+S ou Enter)", "Save to the default folder (Ctrl+S or Enter)"),
-            Item::SalvarComo => common::tr("Salvar em outra pasta (Ctrl+Shift+S)", "Save to another folder (Ctrl+Shift+S)"),
+            Item::Salvar => {
+                common::tr("Salvar na pasta padrão (Ctrl+S ou Enter)", "Save to the default folder (Ctrl+S or Enter)")
+            }
+            Item::SalvarComo => {
+                common::tr("Salvar em outra pasta (Ctrl+Shift+S)", "Save to another folder (Ctrl+Shift+S)")
+            }
             Item::Fixar => {
                 if fixa {
                     common::tr("Soltar barra (recolhe sozinha)", "Unpin toolbar (hides by itself)")
@@ -230,10 +237,7 @@ impl Barra {
         if abertura < 0.99 {
             return None;
         }
-        self.itens
-            .iter()
-            .find(|(it, c)| !matches!(it, Item::Separador) && c.contem(x, y))
-            .map(|(it, _)| *it)
+        self.itens.iter().find(|(it, c)| !matches!(it, Item::Separador) && c.contem(x, y)).map(|(it, _)| *it)
     }
 
     pub fn sobre_fundo(&self, x: f32, y: f32, abertura: f32) -> bool {
@@ -261,9 +265,7 @@ impl Barra {
                 (c, 6.0 * cw + 2.0 * 10.0 * s, 3.0 * ch + 2.0 * 10.0 * s + 22.0 * s)
             }
         };
-        let x = (ancora.x + ancora.w / 2.0 - w / 2.0)
-            .min(self.largura_tela - w - 8.0 * s)
-            .max(8.0 * s);
+        let x = (ancora.x + ancora.w / 2.0 - w / 2.0).min(self.largura_tela - w - 8.0 * s).max(8.0 * s);
         Caixa { x, y: self.fundo.y + self.fundo.h + 8.0 * s, w, h }
     }
 
@@ -300,7 +302,15 @@ impl Barra {
             let (hw, hh) = (58.0 * s, 6.0 * s);
             let hx = self.largura_tela / 2.0 - hw / 2.0;
             render::rr_preenchido(px, hx - 1.0, 5.0 * s - 1.0, hw + 2.0, hh + 2.0, hh, Cor::rgba(15, 23, 42, alfa / 3));
-            render::rr_preenchido(px, hx, 5.0 * s, hw, hh, hh / 2.0, Cor::rgba(255, 255, 255, (alfa as f32 * 0.9) as u8));
+            render::rr_preenchido(
+                px,
+                hx,
+                5.0 * s,
+                hw,
+                hh,
+                hh / 2.0,
+                Cor::rgba(255, 255, 255, (alfa as f32 * 0.9) as u8),
+            );
         }
         if e.abertura <= 0.001 {
             return;
@@ -403,7 +413,10 @@ impl Barra {
                 let (cw, ch) = celula_objeto(s);
                 fontes.desenhar(
                     px,
-                    common::tr("Escolha um objeto e clique na área para colocá-lo.", "Pick an object and click the area to place it."),
+                    common::tr(
+                        "Escolha um objeto e clique na área para colocá-lo.",
+                        "Pick an object and click the area to place it.",
+                    ),
                     c.x + 12.0 * s,
                     c.y + 9.0 * s,
                     11.5 * s,
@@ -427,7 +440,16 @@ impl Barra {
                     let nome = tipo.nome();
                     let tam = 11.0 * s;
                     let tw = fontes.largura(nome, tam, false);
-                    fontes.desenhar(px, nome, x + cw / 2.0 - tw / 2.0, y + 7.0 * s + lado + 3.0 * s, tam, Cor::hex(0x334155), false, None);
+                    fontes.desenhar(
+                        px,
+                        nome,
+                        x + cw / 2.0 - tw / 2.0,
+                        y + 7.0 * s + lado + 3.0 * s,
+                        tam,
+                        Cor::hex(0x334155),
+                        false,
+                        None,
+                    );
                 }
             }
         }
@@ -445,10 +467,8 @@ fn largura_item(it: Item, s: f32) -> f32 {
 /// Largura total da barra na escala dada.
 fn largura_barra(s: f32) -> f32 {
     let (gap, pad) = (3.0 * s, 7.0 * s);
-    let itens: f32 = ITENS
-        .iter()
-        .map(|it| largura_item(*it, s) + if matches!(it, Item::Separador) { 0.0 } else { gap })
-        .sum();
+    let itens: f32 =
+        ITENS.iter().map(|it| largura_item(*it, s) + if matches!(it, Item::Separador) { 0.0 } else { gap }).sum();
     pad + itens + pad - gap
 }
 

@@ -42,10 +42,7 @@ fn writable(dir: &Path) -> bool {
 
 /// Reads a JSON file. A missing or invalid file yields `T::default()`.
 pub fn load_json<T: DeserializeOwned + Default>(path: &Path) -> T {
-    std::fs::read_to_string(path)
-        .ok()
-        .and_then(|s| serde_json::from_str(&s).ok())
-        .unwrap_or_default()
+    std::fs::read_to_string(path).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default()
 }
 
 /// Writes a JSON file through a temporary file, so a crash never leaves a

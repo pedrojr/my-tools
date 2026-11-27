@@ -104,7 +104,10 @@ fn main() {
 
     let Some(_guard) = common::instance::acquire(config::APP) else { return };
     let Some(fonts) = Fonts::load() else {
-        message(tr("Não encontrei as fontes do sistema (Segoe UI ou Arial).", "Could not find the system fonts (Segoe UI or Arial)."));
+        message(tr(
+            "Não encontrei as fontes do sistema (Segoe UI ou Arial).",
+            "Could not find the system fonts (Segoe UI or Arial).",
+        ));
         return;
     };
     unsafe { run(cfg, fonts) };
@@ -168,7 +171,20 @@ unsafe fn run(cfg: Config, fonts: Fonts) {
         if cfg.click_through {
             ex |= WS_EX_TRANSPARENT;
         }
-        let hwnd = CreateWindowExW(ex, class.as_ptr(), title.as_ptr(), WS_POPUP, 0, 0, 1, 1, null_mut(), null_mut(), instance, null());
+        let hwnd = CreateWindowExW(
+            ex,
+            class.as_ptr(),
+            title.as_ptr(),
+            WS_POPUP,
+            0,
+            0,
+            1,
+            1,
+            null_mut(),
+            null_mut(),
+            instance,
+            null(),
+        );
         if hwnd.is_null() {
             message("CreateWindowExW failed");
             return;
@@ -399,10 +415,18 @@ impl App {
             .collect();
         vec![
             Item::action(CMD_REFRESH, tr("Atualizar agora", "Refresh now")),
-            Item::check(CMD_CLICK_THROUGH, tr("Ignorar cliques (atravessar)", "Click-through (ignore clicks)"), self.cfg.click_through),
+            Item::check(
+                CMD_CLICK_THROUGH,
+                tr("Ignorar cliques (atravessar)", "Click-through (ignore clicks)"),
+                self.cfg.click_through,
+            ),
             Item::action(CMD_TOGGLE, if self.visible { tr("Ocultar", "Hide") } else { tr("Mostrar", "Show") }),
             Item::action(CMD_RESET_POS, tr("Restaurar posição", "Reset position")),
-            Item::check(CMD_AUTOSTART, tr("Iniciar com o Windows", "Start with Windows"), common::autostart::is_enabled(config::APP)),
+            Item::check(
+                CMD_AUTOSTART,
+                tr("Iniciar com o Windows", "Start with Windows"),
+                common::autostart::is_enabled(config::APP),
+            ),
             Item::action(CMD_CONFIG, tr("Abrir arquivo de configuração", "Open configuration file")),
             Item::Submenu { text: tr("Idioma", "Language").into(), items: langs },
             Item::Separator,
@@ -428,7 +452,7 @@ unsafe fn present(hwnd: HWND, px: &tiny_skia::Pixmap, x: i32, y: i32) {
         let dib = CreateDIBSection(mem, &bmi, DIB_RGB_COLORS, &mut bits, null_mut(), 0);
         if !dib.is_null() {
             let dst = std::slice::from_raw_parts_mut(bits as *mut u8, (w * h * 4) as usize);
-            for (d, s) in dst.chunks_exact_mut(4).zip(px.data().chunks_exact(4)) {
+            for (d, s) in dst.as_chunks_mut::<4>().0.iter_mut().zip(px.data().as_chunks::<4>().0) {
                 d[0] = s[2];
                 d[1] = s[1];
                 d[2] = s[0];
@@ -438,7 +462,12 @@ unsafe fn present(hwnd: HWND, px: &tiny_skia::Pixmap, x: i32, y: i32) {
             let pos = POINT { x, y };
             let size = SIZE { cx: w, cy: h };
             let src = POINT { x: 0, y: 0 };
-            let blend = BLENDFUNCTION { BlendOp: AC_SRC_OVER as u8, BlendFlags: 0, SourceConstantAlpha: 255, AlphaFormat: AC_SRC_ALPHA as u8 };
+            let blend = BLENDFUNCTION {
+                BlendOp: AC_SRC_OVER as u8,
+                BlendFlags: 0,
+                SourceConstantAlpha: 255,
+                AlphaFormat: AC_SRC_ALPHA as u8,
+            };
             UpdateLayeredWindow(hwnd, screen, &pos, &size, mem, &src, 0, &blend, ULW_ALPHA);
             SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
             SelectObject(mem, old);
@@ -486,7 +515,14 @@ fn command(id: u32) {
             let path = common::paths::config_file(config::APP);
             let (verb, file) = (wide("open"), wide(&path.to_string_lossy()));
             unsafe {
-                windows_sys::Win32::UI::Shell::ShellExecuteW(null_mut(), verb.as_ptr(), file.as_ptr(), null(), null(), SW_SHOWNORMAL);
+                windows_sys::Win32::UI::Shell::ShellExecuteW(
+                    null_mut(),
+                    verb.as_ptr(),
+                    file.as_ptr(),
+                    null(),
+                    null(),
+                    SW_SHOWNORMAL,
+                );
             }
         }
         CMD_QUIT => {
