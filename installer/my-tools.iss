@@ -62,10 +62,14 @@ ptbr.Launch=Abrir %1
 en.Launch=Open %1
 ptbr.QrcodeName=Leitor de QR Code
 en.QrcodeName=QR Code Reader
+ptbr.TypeFull=Instalação completa
+en.TypeFull=Full installation
+ptbr.TypeCustom=Instalação personalizada
+en.TypeCustom=Custom installation
 
 [Types]
-Name: "full"; Description: "{cm:FullInstallation}"
-Name: "custom"; Description: "{cm:CustomInstallation}"; Flags: iscustom
+Name: "full"; Description: "{cm:TypeFull}"
+Name: "custom"; Description: "{cm:TypeCustom}"; Flags: iscustom
 
 [Components]
 Name: "json"; Description: "{cm:CompJson}"; Types: full custom
