@@ -20,10 +20,21 @@ pub fn from_wide(buf: &[u16]) -> String {
     OsString::from_wide(&buf[..fim]).to_string_lossy().into_owned()
 }
 
+/// Pasta "Imagens" do usuário (respeita redirecionamento, ex.: OneDrive).
 pub fn known_folder_pictures() -> Option<PathBuf> {
+    known_folder(&FOLDERID_Pictures)
+}
+
+/// Pasta "Imagens\Screenshots", a mesma que o Windows usa para Win + PrtScn.
+pub fn known_folder_screenshots() -> Option<PathBuf> {
+    known_folder(&FOLDERID_Screenshots)
+}
+
+fn known_folder(id: &windows_sys::core::GUID) -> Option<PathBuf> {
     unsafe {
         let mut p: windows_sys::core::PWSTR = null_mut();
-        let hr = SHGetKnownFolderPath(&FOLDERID_Pictures, 0, null_mut(), &mut p);
+        // KF_FLAG_DONT_VERIFY (0x4000): devolve o caminho mesmo se a pasta ainda não existir.
+        let hr = SHGetKnownFolderPath(id, 0x4000, null_mut(), &mut p);
         if hr != 0 || p.is_null() {
             return None;
         }

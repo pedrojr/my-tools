@@ -86,7 +86,7 @@ Click the icon to capture. The right button opens the menu:
 ```json
 {
   "language": "pt-BR",
-  "pasta_padrao": "C:\\Users\\you\\Pictures\\prtscn",
+  "pasta_padrao": "C:\\Users\\you\\Pictures\\Screenshots",
   "copiar_para_area_de_transferencia": true,
   "notificar_ao_salvar": true,
   "barra_fixa": false,
@@ -102,7 +102,7 @@ Click the icon to capture. The right button opens the menu:
 | Key | Meaning |
 | --- | --- |
 | `language` | `pt-BR` (default) or `en`. Also changes from the tray menu |
-| `pasta_padrao` | Default folder for screenshots |
+| `pasta_padrao` | Default folder. Starts as `Pictures\Screenshots`, the same folder Windows uses for Win + PrtScn. Change it from the tray menu ("Choose default folder") or here |
 | `copiar_para_area_de_transferencia` | Also copy the image to the clipboard when saving |
 | `notificar_ao_salvar` | Show a notification after saving |
 | `barra_fixa` | Toolbar always open |

@@ -57,7 +57,7 @@ impl Default for Config {
     fn default() -> Self {
         Self {
             language: common::Lang::default(),
-            pasta_padrao: pasta_imagens().join("prtscn"),
+            pasta_padrao: pasta_screenshots(),
             copiar_para_area_de_transferencia: true,
             notificar_ao_salvar: true,
             barra_fixa: false,
@@ -161,9 +161,30 @@ pub fn parse_hex(s: &str) -> Option<(u8, u8, u8)> {
     Some(((v >> 16) as u8, (v >> 8) as u8, v as u8))
 }
 
-/// Pasta "Imagens" do usuário (respeita redirecionamento, ex.: OneDrive).
-fn pasta_imagens() -> PathBuf {
-    crate::win::known_folder_pictures()
-        .or_else(|| std::env::var_os("USERPROFILE").map(|p| PathBuf::from(p).join("Pictures")))
+/// Pasta padrão dos prints: `Imagens\Screenshots` do usuário, a mesma do
+/// Win + PrtScn. Respeita redirecionamento (OneDrive, por exemplo). O usuário
+/// pode trocar depois pelo menu da bandeja ou no `config.json`.
+fn pasta_screenshots() -> PathBuf {
+    crate::win::known_folder_screenshots()
+        .or_else(|| crate::win::known_folder_pictures().map(|p| p.join("Screenshots")))
+        .or_else(|| std::env::var_os("USERPROFILE").map(|p| PathBuf::from(p).join("Pictures").join("Screenshots")))
         .unwrap_or_else(|| PathBuf::from("."))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pasta_padrao_e_screenshots() {
+        let cfg = Config::default();
+        assert!(cfg.pasta_padrao.ends_with("Screenshots"), "{}", cfg.pasta_padrao.display());
+    }
+
+    #[test]
+    fn idioma_padrao_e_portugues() {
+        assert_eq!(Config::default().language, common::Lang::PtBr);
+        let cfg: Config = serde_json::from_str(r#"{"language":"en"}"#).unwrap();
+        assert_eq!(cfg.language, common::Lang::En);
+    }
 }
