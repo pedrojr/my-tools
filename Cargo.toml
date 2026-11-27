@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/common", "claude-use", "json", "prtscn", "qrcode"]
+members = ["crates/common", "claude-use", "gmeet", "json", "prtscn", "qrcode"]
 
 [workspace.package]
 version = "1.0.0"
