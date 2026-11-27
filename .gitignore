@@ -28,3 +28,7 @@ rustc-ice-*.txt
 /installer/Output/
 .claude/settings.local.json
 .tmp/
+
+# Build output of the former Go versions
+claude-use/dist/
+gmeet/bin/

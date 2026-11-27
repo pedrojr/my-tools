@@ -1,0 +1,34 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you got.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: gmeet version
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Windows, macOS, Linux]
+    validations:
+      required: true
+  - type: input
+    id: desktop
+    attributes:
+      label: OS version and, on Linux, desktop environment
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Relevant lines of gmeet.log from the config directory. Remove meeting titles and email addresses you do not want to share.
+      render: text
