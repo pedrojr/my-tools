@@ -1,0 +1,18 @@
+name: Feature request / Sugestão
+description: Suggest an improvement / Sugira uma melhoria
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: app
+    attributes:
+      label: App
+      options: [JSON Formatter, QR Code Reader, prtscn, claude-use, gmeet, Installer / Instalador, New app / App novo]
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like / O que você gostaria
+      description: The problem it solves and how it should work. / O problema que resolve e como deveria funcionar.
+    validations:
+      required: true
