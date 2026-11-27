@@ -4,6 +4,10 @@
 
 Desktop app that reads QR codes from an image file, the clipboard or the camera, and generates a new QR code from any text.
 
+![QR Code Reader](docs/screenshot.png)
+
+The text read from the code sits on the left, in a box that takes the full height of the window, and the generated QR code on the right.
+
 ## Features
 
 - Load file (Ctrl+O): reads PNG, JPEG, BMP, GIF, WebP and TIFF images. You can also drop the file on the window or pass its path on the command line.

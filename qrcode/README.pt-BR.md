@@ -4,6 +4,10 @@ Português (Brasil) | [English](README.md)
 
 Aplicativo desktop que lê QR Codes de um arquivo de imagem, da área de transferência ou da câmera, e gera um novo QR Code a partir de qualquer texto.
 
+![Leitor de QR Code](docs/screenshot.png)
+
+O texto lido fica à esquerda, numa caixa que ocupa toda a altura da janela, e o QR Code gerado fica à direita.
+
 ## Funções
 
 - Carregar arquivo (Ctrl+O): lê imagens PNG, JPEG, BMP, GIF, WebP e TIFF. Também dá para arrastar o arquivo para a janela ou passar o caminho na linha de comando.
