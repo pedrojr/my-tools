@@ -272,18 +272,45 @@ fn sign_out() {
     s.cfg.save();
 }
 
+/// Explains that the Google OAuth client is missing and offers to open the
+/// folder where `credentials.json` goes. A dialog, not a toast: the toast can
+/// be hidden by Do Not Disturb, and then the sign-in seems to do nothing.
+fn missing_client_dialog(dir: &std::path::Path) {
+    let text = match Lang::current() {
+        Lang::PtBr => format!(
+            "O gmeet precisa de um cliente OAuth do Google para entrar.\n\n\
+             1. No Google Cloud Console, ative a Google Calendar API.\n\
+             2. Crie uma credencial OAuth do tipo \"App para computador\".\n\
+             3. Baixe o JSON e salve como {} nesta pasta:\n{}\n\n\
+             O README do gmeet tem o passo a passo.\n\nAbrir a pasta agora?",
+            auth::CREDENTIALS_FILE,
+            dir.display()
+        ),
+        Lang::En => format!(
+            "gmeet needs a Google OAuth client to sign in.\n\n\
+             1. In the Google Cloud Console, enable the Google Calendar API.\n\
+             2. Create an OAuth credential of type \"Desktop app\".\n\
+             3. Download the JSON and save it as {} in this folder:\n{}\n\n\
+             The gmeet README has the full steps.\n\nOpen the folder now?",
+            auth::CREDENTIALS_FILE,
+            dir.display()
+        ),
+    };
+    let (text, caption) = (wide(&text), wide(tr("gmeet: cliente OAuth ausente", "gmeet: OAuth client missing")));
+    let flags = MB_YESNO | MB_ICONINFORMATION | MB_TOPMOST | MB_SETFOREGROUND;
+    if unsafe { MessageBoxW(null_mut(), text.as_ptr(), caption.as_ptr(), flags) } == IDYES {
+        let _ = std::fs::create_dir_all(dir);
+        open_default(&dir.to_string_lossy());
+    }
+}
+
 fn sign_in() {
     let dir = common::paths::app_dir(config::APP);
     let client = match auth::load_client(&dir) {
         Ok(c) => c,
         Err(auth::Error::NoCredentials) => {
-            let body = match Lang::current() {
-                Lang::PtBr => {
-                    format!("Coloque o credentials.json em {}. O README explica como criar o arquivo.", dir.display())
-                }
-                Lang::En => format!("Put credentials.json in {}. The README explains how to create it.", dir.display()),
-            };
-            notify(tr("Cliente OAuth ausente", "OAuth client missing"), &body);
+            log(&format!("no OAuth client: {} not found", dir.join(auth::CREDENTIALS_FILE).display()));
+            missing_client_dialog(&dir);
             return;
         }
         Err(e) => {
@@ -296,8 +323,15 @@ fn sign_in() {
     shared().signing_in = Some(cancel.clone());
     post_update();
 
+    log("sign-in started");
     let result = auth::login(&client, &cancel, |url| {
-        open_default(url);
+        if !open_default(url) {
+            log("cannot open the browser for the sign-in");
+            notify(
+                tr("Falha no login", "Sign-in failed"),
+                tr("Não foi possível abrir o navegador.", "Could not open the browser."),
+            );
+        }
     })
     .and_then(|token| auth::email(&token).map(|email| (token, email)));
     shared().signing_in = None;
