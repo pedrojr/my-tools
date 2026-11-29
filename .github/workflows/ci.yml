@@ -41,7 +41,7 @@ jobs:
 
       - name: Build release
         env:
-          # Optional: lets gmeet sign in without a credentials.json.
+          # The project's Google OAuth client, so gmeet signs in without a credentials.json.
           GMEET_OAUTH_CLIENT_ID: ${{ secrets.GMEET_OAUTH_CLIENT_ID }}
           GMEET_OAUTH_CLIENT_SECRET: ${{ secrets.GMEET_OAUTH_CLIENT_SECRET }}
         run: cargo build --release --workspace --locked
@@ -80,12 +80,26 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
+
       - uses: actions/download-artifact@v8
         with:
           path: dist
+          pattern: my-tools-setup-*
           merge-multiple: true
+
+      - name: Release notes from the changelog
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '
+            $0 ~ "^## \\[" v "\\]" { on = 1; next }
+            on && /^## \[/ { exit }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          test -s notes.md || echo "See CHANGELOG.md." > notes.md
+          cat notes.md
 
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" dist/*.exe --repo "${{ github.repository }}" --title "${{ github.ref_name }}" --generate-notes
+        run: gh release create "${{ github.ref_name }}" dist/*.exe --repo "${{ github.repository }}" --title "${{ github.ref_name }}" --notes-file notes.md

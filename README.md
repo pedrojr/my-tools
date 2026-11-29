@@ -20,19 +20,23 @@ Small Windows desktop tools, written in Rust and shipped in a single installer. 
 
 ### JSON Formatter
 
-![JSON Formatter](json/docs/screenshot.png)
+![JSON Formatter](json/docs/screenshot-en.png)
 
 ### QR Code Reader
 
-![QR Code Reader](qrcode/docs/screenshot.png)
+![QR Code Reader](qrcode/docs/screenshot-en.png)
 
 ### prtscn
 
-![prtscn](prtscn/docs/demo.png)
+![prtscn](prtscn/docs/demo-en.png)
 
 ### claude-use
 
-![claude-use](claude-use/docs/widget-en.png)
+![claude-use](claude-use/docs/widget.png)
+
+### wclear
+
+![wclear](wclear/docs/screenshot-en.png)
 
 ### gmeet
 
@@ -70,7 +74,7 @@ cargo build --release --workspace
 The executables are written to `target\release`. To build the installer, install [Inno Setup 6](https://jrsoftware.org/isinfo.php) and run:
 
 ```powershell
-& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=1.1.0 installer\my-tools.iss
+& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=1.2.0 installer\my-tools.iss
 ```
 
 The installer is written to `dist\`.
@@ -83,10 +87,15 @@ The installer is written to `dist\`.
 | `json`, `qrcode`, `prtscn`, `claude-use`, `gmeet`, `wclear` | One crate per app, each with its own README |
 | `installer/my-tools.iss` | Inno Setup script |
 | `.github/workflows/ci.yml` | Format, lint, test, release build and installer on every push; GitHub release on `v*` tags |
+| `docs` | Maintainer guide for the gmeet Google OAuth client |
 
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Security reports go through [SECURITY.md](SECURITY.md).
+
+## Privacy
+
+The apps collect no telemetry. Only claude-use (to Anthropic) and gmeet (to Google) connect to the network, and only to show you your own data. Details in [PRIVACY.md](PRIVACY.md).
 
 ## License
 
