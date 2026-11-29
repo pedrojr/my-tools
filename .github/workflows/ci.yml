@@ -21,6 +21,10 @@ jobs:
   build:
     name: Build, test and package
     runs-on: windows-latest
+    env:
+      # Release tags are signed through SignPath once the API token is set
+      # (see docs/code-signing.md). Every other build stays unsigned.
+      SIGN: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.SIGNPATH_API_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -41,7 +45,7 @@ jobs:
 
       - name: Build release
         env:
-          # Optional: lets gmeet sign in without a credentials.json.
+          # The project's Google OAuth client, so gmeet signs in without a credentials.json.
           GMEET_OAUTH_CLIENT_ID: ${{ secrets.GMEET_OAUTH_CLIENT_ID }}
           GMEET_OAUTH_CLIENT_SECRET: ${{ secrets.GMEET_OAUTH_CLIENT_SECRET }}
         run: cargo build --release --workspace --locked
@@ -54,6 +58,37 @@ jobs:
           $version = ($meta.packages | Where-Object name -eq 'prtscn').version
           "version=$version" >> $env:GITHUB_OUTPUT
 
+      # ---- Sign the apps before they go into the installer ----
+
+      - name: Upload unsigned apps
+        id: upload-apps
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-apps
+          path: target/release/*.exe
+          if-no-files-found: error
+
+      - name: Sign apps
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'my-tools' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: apps
+          github-artifact-id: ${{ steps.upload-apps.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed-apps
+
+      - name: Use the signed apps
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: Copy-Item signed-apps\*.exe target\release\ -Force
+
+      # ---- Installer ----
+
       - name: Build installer
         shell: pwsh
         run: |
@@ -64,6 +99,37 @@ jobs:
           & $iscc /Qp "/DAppVersion=${{ steps.version.outputs.version }}" installer\my-tools.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-ChildItem dist
+
+      - name: Upload unsigned installer
+        id: upload-installer
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-installer
+          path: dist/*.exe
+          if-no-files-found: error
+
+      - name: Sign installer
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'my-tools' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.upload-installer.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed-installer
+
+      - name: Use the signed installer
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: |
+          Copy-Item signed-installer\*.exe dist\ -Force
+          $bad = Get-ChildItem dist\*.exe, target\release\*.exe |
+            Get-AuthenticodeSignature | Where-Object Status -ne 'Valid'
+          if ($bad) { $bad | Format-Table Path, Status; exit 1 }
 
       - name: Upload installer
         uses: actions/upload-artifact@v7
@@ -80,12 +146,26 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
+
       - uses: actions/download-artifact@v8
         with:
           path: dist
+          pattern: my-tools-setup-*
           merge-multiple: true
+
+      - name: Release notes from the changelog
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '
+            $0 ~ "^## \\[" v "\\]" { on = 1; next }
+            on && /^## \[/ { exit }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          test -s notes.md || echo "See CHANGELOG.md." > notes.md
+          cat notes.md
 
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" dist/*.exe --repo "${{ github.repository }}" --title "${{ github.ref_name }}" --generate-notes
+        run: gh release create "${{ github.ref_name }}" dist/*.exe --repo "${{ github.repository }}" --title "${{ github.ref_name }}" --notes-file notes.md

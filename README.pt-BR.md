@@ -20,19 +20,23 @@ Pequenas ferramentas para o desktop do Windows, escritas em Rust e distribuídas
 
 ### JSON Formatter
 
-![JSON Formatter](json/docs/screenshot.png)
+![JSON Formatter](json/docs/screenshot-pt-BR.png)
 
 ### Leitor de QR Code
 
-![Leitor de QR Code](qrcode/docs/screenshot.png)
+![Leitor de QR Code](qrcode/docs/screenshot-pt-BR.png)
 
 ### prtscn
 
-![prtscn](prtscn/docs/demo.png)
+![prtscn](prtscn/docs/demo-pt-BR.png)
 
 ### claude-use
 
-![claude-use](claude-use/docs/widget-pt-BR.png)
+![claude-use](claude-use/docs/widget.png)
+
+### wclear
+
+![wclear](wclear/docs/screenshot-pt-BR.png)
 
 ### gmeet
 
@@ -70,7 +74,7 @@ cargo build --release --workspace
 Os executáveis ficam em `target\release`. Para gerar o instalador, instale o [Inno Setup 6](https://jrsoftware.org/isinfo.php) e rode:
 
 ```powershell
-& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=1.1.0 installer\my-tools.iss
+& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=1.2.0 installer\my-tools.iss
 ```
 
 O instalador é gravado em `dist\`.
@@ -82,11 +86,26 @@ O instalador é gravado em `dist\`.
 | `crates/common` | Código compartilhado: idioma, local da configuração, início com o Windows, instância única, ícone da bandeja |
 | `json`, `qrcode`, `prtscn`, `claude-use`, `gmeet`, `wclear` | Um crate por app, cada um com o seu README |
 | `installer/my-tools.iss` | Script do Inno Setup |
-| `.github/workflows/ci.yml` | Formatação, lint, testes, build de release e instalador a cada push; release no GitHub para tags `v*` |
+| `.github/workflows/ci.yml` | Formatação, lint, testes, build de release e instalador a cada push; release no GitHub para tags `v*`, assinada pela SignPath quando estiver configurada |
+| `.signpath` | Configurações de artefato da SignPath para os apps e o instalador |
+| `docs` | Guias do mantenedor (em inglês): assinatura de código e cliente OAuth do Google para o gmeet |
 
 ## Contribuir
 
 Veja [CONTRIBUTING.pt-BR.md](CONTRIBUTING.pt-BR.md). Relatos de segurança seguem o [SECURITY.md](SECURITY.md).
+
+## Política de assinatura de código
+
+Assinatura de código gratuita fornecida por [SignPath.io](https://about.signpath.io), certificado da [SignPath Foundation](https://signpath.org).
+
+- Commits e revisão: [Pedro Júnior](https://github.com/pedrojr)
+- Aprovação: [Pedro Júnior](https://github.com/pedrojr)
+
+Só são assinados o instalador e os apps gerados pelo workflow do GitHub Actions deste repositório a partir de uma tag de release. A configuração está em [docs/code-signing.md](docs/code-signing.md).
+
+## Privacidade
+
+Os apps não coletam telemetria. Só o claude-use (com a Anthropic) e o gmeet (com o Google) usam a rede, e só para mostrar os seus próprios dados. Detalhes em [PRIVACY.pt-BR.md](PRIVACY.pt-BR.md).
 
 ## Licença
 

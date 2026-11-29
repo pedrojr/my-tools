@@ -24,7 +24,13 @@ If no profile matches, Chrome opens the link in its last active profile. If Chro
 
 ## Google OAuth client
 
-gmeet needs an OAuth client to talk to Google. Release builds can carry one (set at build time through the `GMEET_OAUTH_CLIENT_ID` and `GMEET_OAUTH_CLIENT_SECRET` environment variables). Without it, the first sign-in shows a notification asking for `credentials.json`. Create it once:
+The installer's gmeet carries the project's own OAuth client, so signing in takes one click: "Sign in with Google" opens the consent page in your browser, you approve read-only access to your calendar, and gmeet picks up the token by itself.
+
+While Google has not verified the app, the consent page warns that "Google hasn't verified this app". To go on, click **Advanced** and then **Go to gmeet (unsafe)**. gmeet only reads your calendar events and your email address; [PRIVACY.md](../PRIVACY.md) lists what it sends and stores.
+
+### Your own OAuth client (optional)
+
+You can use your own client instead, for example in a build without the embedded one (the client is set at build time through the `GMEET_OAUTH_CLIENT_ID` and `GMEET_OAUTH_CLIENT_SECRET` environment variables; the maintainer setup is in [docs/google-oauth.md](../docs/google-oauth.md)). A `credentials.json` in the gmeet folder takes precedence over the embedded client. Without either, the first sign-in opens a dialog that explains how to add `credentials.json`. Create it once:
 
 1. Open the [Google Cloud console](https://console.cloud.google.com/) and create a project.
 2. Enable the Google Calendar API for the project.
