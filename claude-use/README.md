@@ -6,16 +6,17 @@ Small round widget for Windows that shows how much of your Claude usage limits y
 
 ![claude-use widget](docs/widget-en.png)
 
-- Outer ring: current session (the 5-hour window). Its percentage is written inside the ring, at the end of the filled part.
-- Inner ring: the week (all models). Its percentage sits in the middle.
-- A ring turns amber from 70 % and red from 90 %.
-- A red dot under the weekly percentage means the last refresh failed.
+- Outer ring: current session (the 5-hour window).
+- Inner ring: the week (all models).
+- Both percentages are in the middle, each in the color of its ring: session on top, week below.
+- A ring and its percentage turn amber from 70 % and red from 90 %.
+- A red dot under the percentages means the last refresh failed.
 
 The details (plan, time until each limit resets, Opus and Sonnet weekly limits, last update and errors) are in the tooltip of the tray icon. The tray icon is a small copy of the two rings.
 
 ## How it works
 
-claude-use reads the OAuth token that Claude Code keeps in `%USERPROFILE%\.claude\.credentials.json` (or `%CLAUDE_CONFIG_DIR%\.credentials.json`) and calls `https://api.anthropic.com/api/oauth/usage`. The file is read again on every refresh, so a token renewed by Claude Code is picked up. Nothing is written to it.
+claude-use reads the OAuth token that Claude Code keeps in `%USERPROFILE%\.claude\.credentials.json` (or `%CLAUDE_CONFIG_DIR%\.credentials.json`) and calls `https://api.anthropic.com/api/oauth/usage`. The file is read again on every refresh, so a token renewed by Claude Code is picked up. When the token has expired, claude-use renews it with the refresh token and saves the new tokens to the same file, as Claude Code does. The Claude Desktop app keeps its own login and never updates this file, so without this the token would stay expired for anyone who only uses the app. If the renewal fails, run `claude` in a terminal and use `/login`.
 
 It refreshes every 5 minutes, right after a limit resets, and every minute while there is no connection. The countdown in the tooltip updates every 30 seconds.
 
@@ -72,4 +73,4 @@ cargo test -p claude-use
 
 ## Privacy
 
-claude-use only talks to `api.anthropic.com`, with the token Claude Code already stores on your computer. It has no telemetry.
+claude-use only talks to Anthropic: `api.anthropic.com` for the usage, and the Claude Code token endpoint (`platform.claude.com`, or `console.anthropic.com` as a fallback) to renew the token Claude Code already stores on your computer. It has no telemetry.

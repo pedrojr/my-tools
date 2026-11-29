@@ -1,6 +1,5 @@
 //! Draws the widget: an outer ring for the current session, an inner ring for
-//! the week, the weekly percentage in the middle and the session percentage
-//! written along the outer ring.
+//! the week, and both percentages in the middle (session on top, week below).
 
 use std::f32::consts::PI;
 
@@ -9,7 +8,6 @@ use tiny_skia::{Color, FillRule, LineCap, Paint, PathBuilder, Pixmap, PixmapPain
 
 pub struct Fonts {
     bold: Font,
-    regular: Font,
 }
 
 impl Fonts {
@@ -23,10 +21,7 @@ impl Fonts {
                 Font::from_bytes(data, fontdue::FontSettings::default()).ok()
             })
         };
-        Some(Self {
-            bold: load(&["segoeuib.ttf", "seguisb.ttf", "arialbd.ttf"])?,
-            regular: load(&["segoeui.ttf", "arial.ttf"])?,
-        })
+        Some(Self { bold: load(&["segoeuib.ttf", "seguisb.ttf", "arialbd.ttf"])? })
     }
 }
 
@@ -37,8 +32,6 @@ pub struct View {
     pub weekly: Option<f64>,
     /// The last refresh failed (a red dot appears at the bottom).
     pub error: bool,
-    /// Label under the weekly percentage ("semana" / "week").
-    pub week_label: String,
 }
 
 const SESSION: u32 = 0xD97757;
@@ -57,6 +50,16 @@ fn level(base: u32, pct: f64) -> Color {
         p if p >= 70.0 => rgb(WARN, 1.0),
         _ => rgb(base, 1.0),
     }
+}
+
+/// Text color: a lighter tint of the base color, so it reads well on the dark
+/// background, with the same amber and red levels as the ring.
+fn text_level(base: u32, pct: f64) -> Color {
+    if pct >= 70.0 {
+        return level(base, pct);
+    }
+    let lift = |v: u32| ((v & 0xFF) + (255 - (v & 0xFF)) * 2 / 5) as u8;
+    Color::from_rgba8(lift(base >> 16), lift(base >> 8), lift(base), 255)
 }
 
 fn paint(color: Color) -> Paint<'static> {
@@ -163,50 +166,38 @@ pub fn widget(fonts: &Fonts, size: u32, v: &View) -> Option<Pixmap> {
         px.fill_path(&p, &paint(Color::from_rgba8(24, 23, 22, 225)), FillRule::Winding, Transform::identity(), None);
     }
 
-    // Outer ring: session. Its band is wide enough to carry the percentage.
-    let outer_w = 19.0 * s;
-    let outer_r = c - 4.0 * s - outer_w / 2.0;
+    // Thin rings leave the middle free for two large percentages.
+    // Outer ring: session.
+    let outer_w = 9.0 * s;
+    let outer_r = c - 3.0 * s - outer_w / 2.0;
     ring(&mut px, c, outer_r, outer_w, v.session, SESSION);
 
     // Inner ring: week.
-    let inner_w = 9.0 * s;
-    let inner_r = outer_r - outer_w / 2.0 - 6.0 * s - inner_w / 2.0;
+    let inner_w = 7.0 * s;
+    let inner_r = outer_r - outer_w / 2.0 - 3.0 * s - inner_w / 2.0;
     ring(&mut px, c, inner_r, inner_w, v.weekly, WEEKLY);
 
-    // Session percentage along the outer ring, at the end of the filled arc
-    // (or at the top while the arc is shorter than the text).
-    if let Some(p) = v.session {
-        let label = pct_text(p);
-        let fs = 11.5 * s;
-        let span = (text_width(&fonts.bold, &label, fs) + 6.0 * s) / outer_r; // radians
-        let fill = (p.clamp(0.0, 100.0) as f32) * 3.6 * PI / 180.0;
-        let along = (fill - span / 2.0).max(span / 2.0);
-        let a = -PI / 2.0 + along;
-        let (x, y) = (c + outer_r * a.cos(), c + outer_r * a.sin());
-        // Tangent to the ring; flipped on the lower half so it never reads upside down.
-        let mut rot = a + PI / 2.0;
-        if a.sin() > 0.0 {
-            rot += PI;
-        }
-        draw_text(&mut px, &fonts.bold, &label, fs, Color::WHITE, x, y, rot);
+    // Both percentages in the middle, each in the color of its ring:
+    // session on top, week below. The font shrinks to fit the hole.
+    let hole = inner_r - inner_w / 2.0 - 2.0 * s;
+    let top = v.session.map(pct_text).unwrap_or_else(|| "–".into());
+    let bottom = v.weekly.map(pct_text).unwrap_or_else(|| "–".into());
+    let mut fs = 25.0 * s;
+    // A line at height ±fs/2 is 2·sqrt(hole² − (fs/2)²) wide.
+    let room = |fs: f32| 2.0 * (hole * hole - (fs * 0.55) * (fs * 0.55)).max(0.0).sqrt() - 2.0 * s;
+    while fs > 8.0 * s
+        && (text_width(&fonts.bold, &top, fs) > room(fs) || text_width(&fonts.bold, &bottom, fs) > room(fs))
+    {
+        fs -= 0.5 * s;
     }
-
-    // Weekly percentage in the middle.
-    let center = v.weekly.map(pct_text).unwrap_or_else(|| "–".into());
-    draw_text(&mut px, &fonts.bold, &center, 22.0 * s, Color::WHITE, c, c - 3.0 * s, 0.0);
-    draw_text(
-        &mut px,
-        &fonts.regular,
-        &v.week_label,
-        9.5 * s,
-        Color::from_rgba8(200, 200, 200, 255),
-        c,
-        c + 13.0 * s,
-        0.0,
-    );
+    let dy = fs * 0.52;
+    let session_color = v.session.map_or(Color::WHITE, |p| text_level(SESSION, p));
+    let weekly_color = v.weekly.map_or(Color::WHITE, |p| text_level(WEEKLY, p));
+    draw_text(&mut px, &fonts.bold, &top, fs, session_color, c, c - dy, 0.0);
+    draw_text(&mut px, &fonts.bold, &bottom, fs, weekly_color, c, c + dy, 0.0);
 
     if v.error
-        && let Some(p) = PathBuilder::from_circle(c, c + 24.0 * s, 2.5 * s)
+        && let Some(p) = PathBuilder::from_circle(c, c + hole - 2.0 * s, 2.5 * s)
     {
         px.fill_path(&p, &paint(rgb(DANGER, 1.0)), FillRule::Winding, Transform::identity(), None);
     }
@@ -250,7 +241,7 @@ mod tests {
     fn draws_without_fonts_dependent_panics() {
         let Some(fonts) = Fonts::load() else { return };
         for (s, w) in [(None, None), (Some(0.0), Some(0.0)), (Some(45.0), Some(30.0)), (Some(100.0), Some(100.0))] {
-            let v = View { session: s, weekly: w, error: true, week_label: "semana".into() };
+            let v = View { session: s, weekly: w, error: true };
             assert!(widget(&fonts, 120, &v).is_some());
             assert!(widget(&fonts, 240, &v).is_some());
             assert!(tray_icon(32, &v).is_some());

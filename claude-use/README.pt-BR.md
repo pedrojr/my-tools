@@ -6,16 +6,17 @@ Widget redondo para Windows que mostra quanto dos limites de uso do Claude você
 
 ![Widget do claude-use](docs/widget-pt-BR.png)
 
-- Anel externo: sessão atual (a janela de 5 horas). O percentual fica escrito dentro do anel, no fim da parte preenchida.
-- Anel interno: a semana (todos os modelos). O percentual fica no centro.
-- O anel fica âmbar a partir de 70 % e vermelho a partir de 90 %.
-- Um ponto vermelho abaixo do percentual semanal indica que a última atualização falhou.
+- Anel externo: sessão atual (a janela de 5 horas).
+- Anel interno: a semana (todos os modelos).
+- Os dois percentuais ficam no centro, cada um na cor do seu anel: sessão em cima, semana embaixo.
+- O anel e o percentual ficam âmbar a partir de 70 % e vermelhos a partir de 90 %.
+- Um ponto vermelho abaixo dos percentuais indica que a última atualização falhou.
 
 Os detalhes (plano, tempo até cada limite reiniciar, limites semanais de Opus e Sonnet, hora da última atualização e erros) ficam na dica do ícone da bandeja. O ícone da bandeja é uma cópia pequena dos dois anéis.
 
 ## Como funciona
 
-O claude-use lê o token OAuth que o Claude Code guarda em `%USERPROFILE%\.claude\.credentials.json` (ou `%CLAUDE_CONFIG_DIR%\.credentials.json`) e chama `https://api.anthropic.com/api/oauth/usage`. O arquivo é lido de novo a cada atualização, então um token renovado pelo Claude Code é usado sem reiniciar. Nada é gravado nele.
+O claude-use lê o token OAuth que o Claude Code guarda em `%USERPROFILE%\.claude\.credentials.json` (ou `%CLAUDE_CONFIG_DIR%\.credentials.json`) e chama `https://api.anthropic.com/api/oauth/usage`. O arquivo é lido de novo a cada atualização, então um token renovado pelo Claude Code é usado sem reiniciar. Quando o token expira, o claude-use o renova com o refresh token e grava os tokens novos no mesmo arquivo, como o Claude Code faz. O app Claude Desktop mantém o próprio login e nunca atualiza esse arquivo, então quem usa só o app ficaria com o token vencido. Se a renovação falhar, rode `claude` num terminal e use `/login`.
 
 A atualização acontece a cada 5 minutos, logo depois que um limite reinicia e a cada minuto enquanto não houver conexão. A contagem regressiva na dica muda a cada 30 segundos.
 
@@ -72,4 +73,4 @@ cargo test -p claude-use
 
 ## Privacidade
 
-O claude-use só fala com `api.anthropic.com`, usando o token que o Claude Code já guarda no seu computador. Não há telemetria.
+O claude-use só fala com a Anthropic: `api.anthropic.com` para o uso e o endpoint de token do Claude Code (`platform.claude.com`, ou `console.anthropic.com` como alternativa) para renovar o token que o Claude Code já guarda no seu computador. Não há telemetria.

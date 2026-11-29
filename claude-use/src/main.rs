@@ -253,7 +253,6 @@ impl App {
             session: u.and_then(|u| u.five_hour.as_ref()).map(|l| l.utilization),
             weekly: u.and_then(|u| u.seven_day.as_ref()).map(|l| l.utilization),
             error: self.error.is_some(),
-            week_label: tr("semana", "week").into(),
         }
     }
 
