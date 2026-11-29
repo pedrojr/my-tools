@@ -14,10 +14,15 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 - The installer puts JSON Formatter, QR Code Reader, claude-use and wclear in the root of the install folder and adds that folder to the user's `PATH`. prtscn and gmeet keep their own subfolders.
 - Each app's settings file is now `<app>.config.json`, so apps that share a folder do not overwrite each other. The installer and the apps rename the old `config.json`.
+- claude-use: both percentages sit in the middle of the widget, large and in the color of their ring (session on top, week below). The "week" label is gone.
+- wclear: every control moved to the top bar as an icon with a tooltip. The progress bar is thinner, and the status line under it stops before the controls instead of overlapping the bottom bar.
+- QR Code Reader: light and dark themes, following the system by default. The toolbar buttons show only icons, with tooltips.
 
 ### Fixed
 
 - The uninstaller icon in "Installed apps" no longer depends on prtscn being installed.
+- claude-use: renews the expired Claude Code token with the refresh token. Using only the Claude Desktop app left the token expired, so the widget stayed empty.
+- gmeet: signing in without an OAuth client opens a dialog that explains how to add `credentials.json`. Before, only a notification appeared, which Windows can hide.
 
 ## [1.0.0]
 
