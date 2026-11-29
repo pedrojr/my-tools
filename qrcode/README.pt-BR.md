@@ -10,12 +10,14 @@ O texto lido fica à esquerda, numa caixa que ocupa toda a altura da janela, e o
 
 ## Funções
 
-- Carregar arquivo (Ctrl+O): lê imagens PNG, JPEG, BMP, GIF, WebP e TIFF. Também dá para arrastar o arquivo para a janela ou passar o caminho na linha de comando.
-- Câmera: abre a webcam e lê o código assim que ele aparece na imagem.
-- Colar imagem (Ctrl+Shift+V): lê uma imagem copiada para a área de transferência, ou um arquivo copiado no Explorer.
-- Gerar QR Code (Ctrl+G): cria um QR Code com o texto da caixa. Dá para editar o texto antes de gerar.
-- Salvar QR Code (Ctrl+S): salva o código gerado em PNG.
-- Seletor de idioma na barra de ferramentas (português ou inglês).
+Os botões da barra de ferramentas mostram só ícones; passe o mouse sobre um para ver o que ele faz.
+
+- 📂 Carregar arquivo (Ctrl+O): lê imagens PNG, JPEG, BMP, GIF, WebP e TIFF. Também dá para arrastar o arquivo para a janela ou passar o caminho na linha de comando.
+- 📷 Câmera: abre a webcam e lê o código assim que ele aparece na imagem.
+- 📋 Colar imagem (Ctrl+Shift+V): lê uma imagem copiada para a área de transferência, ou um arquivo copiado no Explorer.
+- 🔳 Gerar QR Code (Ctrl+G): cria um QR Code com o texto da caixa. Dá para editar o texto antes de gerar.
+- 💾 Salvar QR Code (Ctrl+S): salva o código gerado em PNG.
+- ☀/🌙 alterna entre os temas claro e escuro, e 🌐 escolhe o idioma (português ou inglês).
 
 Quando a imagem tem mais de um QR Code, todos são lidos, um por linha.
 
@@ -26,6 +28,7 @@ As opções ficam em `qrcode.config.json`, na mesma pasta do executável, e são
 | Chave | Padrão | Significado |
 |---|---|---|
 | `language` | `"pt-BR"` | Idioma da interface: `"pt-BR"` ou `"en"`. |
+| `dark` | `null` | Tema escuro. `null` segue o sistema. |
 | `window` | `null` | Última posição e tamanho da janela. |
 | `last_dir` | `null` | Última pasta usada para abrir e salvar. |
 

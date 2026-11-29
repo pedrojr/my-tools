@@ -10,12 +10,14 @@ The text read from the code sits on the left, in a box that takes the full heigh
 
 ## Features
 
-- Load file (Ctrl+O): reads PNG, JPEG, BMP, GIF, WebP and TIFF images. You can also drop the file on the window or pass its path on the command line.
-- Camera: opens the webcam and reads the code as soon as it shows up in the frame.
-- Paste image (Ctrl+Shift+V): reads an image copied to the clipboard, or a file copied in Explorer.
-- Generate QR code (Ctrl+G): builds a QR code from the text box. The text can be edited before generating.
-- Save QR code (Ctrl+S): saves the generated code as a PNG.
-- Language picker in the toolbar (Portuguese or English).
+The toolbar buttons show only icons; hover over one to see what it does.
+
+- 📂 Load file (Ctrl+O): reads PNG, JPEG, BMP, GIF, WebP and TIFF images. You can also drop the file on the window or pass its path on the command line.
+- 📷 Camera: opens the webcam and reads the code as soon as it shows up in the frame.
+- 📋 Paste image (Ctrl+Shift+V): reads an image copied to the clipboard, or a file copied in Explorer.
+- 🔳 Generate QR code (Ctrl+G): builds a QR code from the text box. The text can be edited before generating.
+- 💾 Save QR code (Ctrl+S): saves the generated code as a PNG.
+- ☀/🌙 switch between the light and dark themes, and 🌐 picks the language (Portuguese or English).
 
 When an image has more than one QR code, all of them are read, one per line.
 
@@ -26,6 +28,7 @@ Settings are saved in `qrcode.config.json`, in the same folder as the executable
 | Key | Default | Meaning |
 |---|---|---|
 | `language` | `"pt-BR"` | UI language: `"pt-BR"` or `"en"`. |
+| `dark` | `null` | Dark theme. `null` follows the system. |
 | `window` | `null` | Last window position and size. |
 | `last_dir` | `null` | Last folder used in the open and save dialogs. |
 

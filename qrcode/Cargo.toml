@@ -10,7 +10,7 @@ edition = "2024"
 [dependencies]
 mytools-common = { path = "../crates/common" }
 arboard = "3.7.0"
-eframe = { version = "0.37.0", default-features = false, features = ["accesskit", "default_fonts", "glow", "wayland", "x11"] }
+eframe = { version = "0.37.0", default-features = false, features = ["accesskit", "default_fonts", "glow", "system_fonts", "wayland", "x11"] }
 image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "bmp", "gif", "webp", "tiff"] }
 nokhwa = { version = "0.10.11", features = ["input-native", "output-threaded"] }
 qrcode = "0.15.0"

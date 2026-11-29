@@ -45,6 +45,7 @@ struct Generated {
 
 struct App {
     config: Config,
+    dark: bool,
     window: Option<WindowState>,
     status: Status,
     text: String,
@@ -54,8 +55,9 @@ struct App {
 }
 
 impl App {
-    fn new(config: Config) -> Self {
+    fn new(config: Config, dark: bool) -> Self {
         Self {
+            dark,
             window: config.window,
             config,
             status: Status::Info(welcome().into()),
@@ -350,42 +352,40 @@ impl App {
         let has_text = !self.text.trim().is_empty();
         let has_qr = self.generated.is_some();
         ui.horizontal(|ui| {
-            ui.spacing_mut().button_padding = Vec2::new(10.0, 6.0);
-            if ui.button(tr("📂 Carregar arquivo", "📂 Load file")).on_hover_text("Ctrl+O").clicked() {
+            ui.spacing_mut().button_padding = Vec2::new(8.0, 5.0);
+            if icon_button(ui, true, "📂", tr("Carregar imagem (Ctrl+O)", "Load an image (Ctrl+O)")) {
                 self.load_file();
             }
-            if ui.button(tr("📷 Câmera", "📷 Camera")).clicked() {
+            if icon_button(ui, true, "📷", tr("Ler pela câmera", "Read with the camera")) {
                 self.open_camera(ctx);
             }
-            if ui.button(tr("📋 Colar imagem", "📋 Paste image")).on_hover_text("Ctrl+Shift+V").clicked() {
+            if icon_button(ui, true, "📋", tr("Colar imagem (Ctrl+Shift+V)", "Paste an image (Ctrl+Shift+V)")) {
                 self.paste_image();
             }
             ui.separator();
-            if ui
-                .add_enabled(has_text, egui::Button::new(tr("🔳 Gerar QR Code", "🔳 Generate QR code")))
-                .on_hover_text("Ctrl+G")
-                .clicked()
-            {
+            if icon_button(
+                ui,
+                has_text,
+                "🔳",
+                tr("Gerar QR Code do texto (Ctrl+G)", "Generate a QR code from the text (Ctrl+G)"),
+            ) {
                 self.generate(ctx);
             }
-            if ui
-                .add_enabled(has_qr, egui::Button::new(tr("💾 Salvar QR Code", "💾 Save QR code")))
-                .on_hover_text("Ctrl+S")
-                .clicked()
-            {
+            if icon_button(ui, has_qr, "💾", tr("Salvar QR Code (Ctrl+S)", "Save the QR code (Ctrl+S)")) {
                 self.save_qr();
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let before = self.config.language;
                 egui::ComboBox::from_id_salt("language")
-                    .selected_text(format!("🌐 {}", self.config.language.name()))
+                    .selected_text(RichText::new("🌐").size(16.0))
+                    .width(0.0)
                     .show_ui(ui, |ui| {
                         for l in Lang::ALL {
                             ui.selectable_value(&mut self.config.language, l, l.name());
                         }
                     })
                     .response
-                    .on_hover_text(tr("Idioma", "Language"));
+                    .on_hover_text(format!("{}: {}", tr("Idioma", "Language"), self.config.language.name()));
                 if before != self.config.language {
                     self.config.language.set();
                     ctx.send_viewport_cmd(egui::ViewportCommand::Title(window_title().into()));
@@ -393,30 +393,62 @@ impl App {
                         self.status = Status::Info(welcome().into());
                     }
                 }
+                let (theme, hint) = if self.dark {
+                    ("☀", tr("Tema claro", "Light theme"))
+                } else {
+                    ("🌙", tr("Tema escuro", "Dark theme"))
+                };
+                if icon_button(ui, true, theme, hint) {
+                    self.dark = !self.dark;
+                    ctx.set_theme(theme_of(self.dark));
+                }
             });
         });
     }
 
     fn status_box(&self, ui: &mut egui::Ui) {
-        let (bg, fg, bd, msg) = match &self.status {
-            Status::Info(m) => (
-                Color32::from_rgb(0xf3, 0xf4, 0xf6),
-                Color32::from_rgb(0x37, 0x41, 0x51),
-                Color32::from_rgb(0xd1, 0xd5, 0xdb),
-                m,
-            ),
-            Status::Ok(m) => (
-                Color32::from_rgb(0xec, 0xfd, 0xf3),
-                Color32::from_rgb(0x16, 0x65, 0x34),
-                Color32::from_rgb(0x86, 0xef, 0xac),
-                m,
-            ),
-            Status::Error(m) => (
-                Color32::from_rgb(0xfe, 0xf2, 0xf2),
-                Color32::from_rgb(0x99, 0x1b, 0x1b),
-                Color32::from_rgb(0xfc, 0xa5, 0xa5),
-                m,
-            ),
+        let (bg, fg, bd, msg) = if self.dark {
+            match &self.status {
+                Status::Info(m) => (
+                    Color32::from_rgb(0x26, 0x29, 0x2e),
+                    Color32::from_rgb(0xd1, 0xd5, 0xdb),
+                    Color32::from_rgb(0x3f, 0x44, 0x4c),
+                    m,
+                ),
+                Status::Ok(m) => (
+                    Color32::from_rgb(0x12, 0x2e, 0x1f),
+                    Color32::from_rgb(0x86, 0xef, 0xac),
+                    Color32::from_rgb(0x1f, 0x6b, 0x3f),
+                    m,
+                ),
+                Status::Error(m) => (
+                    Color32::from_rgb(0x3a, 0x16, 0x16),
+                    Color32::from_rgb(0xfc, 0xa5, 0xa5),
+                    Color32::from_rgb(0x7f, 0x1d, 0x1d),
+                    m,
+                ),
+            }
+        } else {
+            match &self.status {
+                Status::Info(m) => (
+                    Color32::from_rgb(0xf3, 0xf4, 0xf6),
+                    Color32::from_rgb(0x37, 0x41, 0x51),
+                    Color32::from_rgb(0xd1, 0xd5, 0xdb),
+                    m,
+                ),
+                Status::Ok(m) => (
+                    Color32::from_rgb(0xec, 0xfd, 0xf3),
+                    Color32::from_rgb(0x16, 0x65, 0x34),
+                    Color32::from_rgb(0x86, 0xef, 0xac),
+                    m,
+                ),
+                Status::Error(m) => (
+                    Color32::from_rgb(0xfe, 0xf2, 0xf2),
+                    Color32::from_rgb(0x99, 0x1b, 0x1b),
+                    Color32::from_rgb(0xfc, 0xa5, 0xa5),
+                    m,
+                ),
+            }
         };
         egui::Frame::new()
             .fill(bg)
@@ -433,7 +465,12 @@ impl App {
     fn qr_box(&self, ui: &mut egui::Ui, side: f32) {
         let (rect, _) = ui.allocate_exact_size(Vec2::splat(side), egui::Sense::hover());
         let p = ui.painter();
-        p.rect(rect, 10.0, Color32::WHITE, Stroke::new(1.0, Color32::from_gray(200)), egui::StrokeKind::Inside);
+        // A QR code always sits on white, so it scans in both themes.
+        let (fill, border) = match (&self.generated, self.dark) {
+            (None, true) => (ui.visuals().extreme_bg_color, Color32::from_gray(70)),
+            _ => (Color32::WHITE, Color32::from_gray(200)),
+        };
+        p.rect(rect, 10.0, fill, Stroke::new(1.0, border), egui::StrokeKind::Inside);
         match &self.generated {
             Some(g) => {
                 let inner = egui::Rect::from_center_size(rect.center(), Vec2::splat(side - 24.0));
@@ -486,6 +523,18 @@ impl App {
             });
         });
     }
+}
+
+/// Toolbar button showing only an icon; the text goes in the tooltip.
+fn icon_button(ui: &mut egui::Ui, enabled: bool, icon: &str, hint: &str) -> bool {
+    ui.add_enabled(enabled, egui::Button::new(RichText::new(icon).size(16.0)))
+        .on_hover_text(hint)
+        .on_disabled_hover_text(hint)
+        .clicked()
+}
+
+fn theme_of(dark: bool) -> egui::Theme {
+    if dark { egui::Theme::Dark } else { egui::Theme::Light }
 }
 
 fn welcome() -> &'static str {
@@ -546,6 +595,7 @@ impl eframe::App for App {
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
         self.close_camera();
         self.config.window = self.window;
+        self.config.dark = Some(self.dark);
         self.config.save();
     }
 }
@@ -577,8 +627,9 @@ fn main() -> eframe::Result {
         "qrcode",
         options,
         Box::new(move |cc| {
-            cc.egui_ctx.set_theme(egui::Theme::Light);
-            let mut app = App::new(config);
+            let dark = config.dark.unwrap_or_else(|| cc.egui_ctx.global_style().visuals.dark_mode);
+            cc.egui_ctx.set_theme(theme_of(dark));
+            let mut app = App::new(config, dark);
             if let Some(p) = first_file {
                 app.read_path(&p);
             }

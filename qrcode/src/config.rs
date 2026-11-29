@@ -24,6 +24,8 @@ pub struct WindowState {
 pub struct Config {
     /// UI language.
     pub language: Lang,
+    /// Dark theme. `None` follows the system theme.
+    pub dark: Option<bool>,
     pub window: Option<WindowState>,
     pub last_dir: Option<PathBuf>,
 }
