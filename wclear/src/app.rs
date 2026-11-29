@@ -194,97 +194,79 @@ impl WclearApp {
 
     // ---------- Layout ----------
 
+    /// Top bar: a thin progress bar with its status line on the left, and
+    /// every control on the right as an icon with a tooltip. The status line
+    /// is cut at the controls, so the two never overlap.
     fn top(&mut self, ui: &mut Ui) {
         ui.horizontal(|ui| {
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                ui.spacing_mut().button_padding = Vec2::new(8.0, 5.0);
+                let busy = self.busy();
                 let (bytes, entries, n) = self.selected_total();
                 let can_clean = self.phase == Phase::Ready && n > 0;
-                let delete =
-                    egui::Button::new(RichText::new(tr("🗑 Excluir", "🗑 Delete")).strong().color(Color32::WHITE))
-                        .fill(if can_clean { danger(self.dark) } else { Color32::GRAY });
-                let hint = if can_clean {
-                    format!("{} {}{}", tr("Libera cerca de", "Frees about"), human_size(bytes), entries_suffix(entries))
-                } else {
-                    tr("Disponível quando a análise terminar", "Available when the scan finishes").into()
-                };
+
+                let delete = egui::Button::new(icon("🗑").color(Color32::WHITE))
+                    .fill(if can_clean { danger(self.dark) } else { Color32::GRAY });
+                let hint = format!(
+                    "{}\n{} {}{}",
+                    tr("Excluir os itens selecionados", "Delete the selected items"),
+                    tr("Libera cerca de", "Frees about"),
+                    human_size(bytes),
+                    entries_suffix(entries)
+                );
                 if ui
                     .add_enabled(can_clean, delete)
                     .on_hover_text(hint)
                     .on_disabled_hover_text(tr(
-                        "Disponível quando a análise terminar",
-                        "Available when the scan finishes",
+                        "Excluir: disponível quando a análise terminar e houver itens selecionados",
+                        "Delete: available when the scan finishes and some items are selected",
                     ))
                     .clicked()
                 {
                     self.start_clean();
                 }
-                let rescan = ui.add_enabled(!self.busy(), egui::Button::new(tr("⟳ Analisar de novo", "⟳ Scan again")));
-                if rescan.clicked() {
+                if ui
+                    .add_enabled(!busy, egui::Button::new(icon("⟳")))
+                    .on_hover_text(tr("Analisar de novo", "Scan again"))
+                    .clicked()
+                {
                     self.start_scan();
                 }
-                let bar = ProgressBar::new(self.fraction.clamp(0.0, 1.0))
-                    .show_percentage()
-                    .fill(accent(self.dark))
-                    .animate(self.busy());
-                ui.add_sized([ui.available_width(), 22.0], bar);
-            });
-        });
-        ui.add(egui::Label::new(RichText::new(&self.line).weak()).truncate());
-    }
 
-    fn status(&mut self, ui: &mut Ui) {
-        ui.horizontal(|ui| {
-            let (bytes, entries, n) = self.selected_total();
-            match self.phase {
-                Phase::Done => {
-                    ui.colored_label(
-                        accent(self.dark),
-                        format!("✔ {} {}", tr("Liberado:", "Freed:"), human_size(self.freed)),
-                    );
-                }
-                _ => {
-                    ui.label(RichText::new(format!(
-                        "{} {}{}  ·  {n} {}",
-                        tr("Selecionado:", "Selected:"),
-                        human_size(bytes),
-                        entries_suffix(entries),
-                        tr("itens", "items")
-                    )));
-                }
-            }
-
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                ui.separator();
                 let before = self.cfg.language;
                 egui::ComboBox::from_id_salt("language")
-                    .selected_text(format!("🌐 {}", self.cfg.language.name()))
+                    .selected_text(icon("🌐"))
+                    .width(0.0)
                     .show_ui(ui, |ui| {
                         for l in Lang::ALL {
                             ui.selectable_value(&mut self.cfg.language, l, l.name());
                         }
-                    });
+                    })
+                    .response
+                    .on_hover_text(format!("{}: {}", tr("Idioma", "Language"), self.cfg.language.name()));
                 if before != self.cfg.language {
                     self.cfg.language.set();
-                    if !self.busy() {
+                    if !busy {
                         self.start_scan(); // item names come from the worker in the new language
                     }
                 }
 
-                let theme = if self.dark { tr("☀ Claro", "☀ Light") } else { tr("🌙 Escuro", "🌙 Dark") };
-                if ui.button(theme).clicked() {
+                let (theme, theme_hint) = if self.dark {
+                    ("☀", tr("Tema claro", "Light theme"))
+                } else {
+                    ("🌙", tr("Tema escuro", "Dark theme"))
+                };
+                if ui.add(egui::Button::new(icon(theme))).on_hover_text(theme_hint).clicked() {
                     self.dark = !self.dark;
                     self.apply_style(ui.ctx());
                 }
 
                 if !self.elevated {
-                    let admin = ui
-                        .add_enabled(
-                            !self.busy(),
-                            egui::Button::new(tr("🛡 Abrir como administrador", "🛡 Run as administrator")),
-                        )
-                        .on_hover_text(tr(
-                            "Inclui arquivos do sistema, como limpeza do Windows Update e instalações anteriores",
-                            "Includes system files, such as Windows Update cleanup and previous installations",
-                        ));
+                    let admin = ui.add_enabled(!busy, egui::Button::new(icon("🛡"))).on_hover_text(tr(
+                        "Abrir como administrador\nInclui arquivos do sistema, como limpeza do Windows Update e instalações anteriores",
+                        "Run as administrator\nIncludes system files, such as Windows Update cleanup and previous installations",
+                    ));
                     if admin.clicked() {
                         let _ = self.config().save();
                         if crate::elevate::relaunch_as_admin() {
@@ -294,19 +276,65 @@ impl WclearApp {
                 }
 
                 ui.separator();
-                ui.label(tr("dias", "days"));
-                let days = ui.add_enabled(
-                    !self.busy(),
-                    egui::DragValue::new(&mut self.cfg.session_days).range(1..=365).speed(0.2),
+                let days_hint = tr(
+                    "Sessões de IA com mais destes dias entram na limpeza",
+                    "AI sessions older than this many days are cleaned",
                 );
-                ui.label(tr("Sessões de IA com mais de", "AI sessions older than"));
+                let days = ui
+                    .add_enabled(
+                        !busy,
+                        egui::DragValue::new(&mut self.cfg.session_days)
+                            .range(1..=365)
+                            .speed(0.2)
+                            .suffix(tr(" dias", " days")),
+                    )
+                    .on_hover_text(days_hint);
+                ui.label(icon("🕑")).on_hover_text(days_hint);
                 if days.changed() {
                     self.days_changed = true;
                 }
-                if self.days_changed && !days.dragged() && !days.has_focus() && !self.busy() {
+                if self.days_changed && !days.dragged() && !days.has_focus() && !busy {
                     self.start_scan();
                 }
+
+                ui.add_space(12.0);
+                // What is left of the row: progress bar over the status line.
+                let width = ui.available_width().max(60.0);
+                ui.allocate_ui_with_layout(Vec2::new(width, 0.0), Layout::top_down(Align::Min), |ui| {
+                    ui.spacing_mut().item_spacing.y = 4.0;
+                    let bar = ProgressBar::new(self.fraction.clamp(0.0, 1.0))
+                        .desired_width(width)
+                        .desired_height(6.0)
+                        .fill(accent(self.dark))
+                        .animate(busy);
+                    ui.add(bar);
+                    let line = if busy {
+                        format!("{:.0}%  ·  {}", self.fraction.clamp(0.0, 1.0) * 100.0, self.line)
+                    } else {
+                        self.line.clone()
+                    };
+                    ui.add(egui::Label::new(RichText::new(line).weak().size(12.0)).truncate())
+                        .on_hover_text(&self.line);
+                });
             });
+        });
+    }
+
+    fn status(&mut self, ui: &mut Ui) {
+        ui.horizontal(|ui| {
+            let (bytes, entries, n) = self.selected_total();
+            let text = match self.phase {
+                Phase::Done => RichText::new(format!("✔ {} {}", tr("Liberado:", "Freed:"), human_size(self.freed)))
+                    .color(accent(self.dark)),
+                _ => RichText::new(format!(
+                    "{} {}{}  ·  {n} {}",
+                    tr("Selecionado:", "Selected:"),
+                    human_size(bytes),
+                    entries_suffix(entries),
+                    tr("itens", "items")
+                )),
+            };
+            ui.add(egui::Label::new(text).truncate());
         });
     }
 
@@ -411,6 +439,11 @@ fn row_ui(ui: &mut Ui, row: &mut Row, dark: bool, busy: bool, scanning: bool, pe
         });
     });
     changed
+}
+
+/// Icon text for the toolbar buttons.
+fn icon(s: &str) -> RichText {
+    RichText::new(s).size(16.0)
 }
 
 fn entries_suffix(entries: u64) -> String {

@@ -6,15 +6,18 @@ Libera espaço em disco no Windows. Roda os mesmos módulos da Limpeza de Disco 
 
 ## Como usar
 
-Ao abrir, o wclear analisa o computador. A barra no topo mostra o progresso e, logo abaixo, o item que está sendo analisado. A lista embaixo mostra cada item com o espaço que ele vai liberar, atualizado durante a análise. Itens sem nada para limpar saem da lista assim que são analisados.
+Ao abrir, o wclear analisa o computador. A barra fina no topo, à esquerda, mostra o progresso e, logo abaixo, o percentual e o item que está sendo analisado. A lista embaixo mostra cada item com o espaço que ele vai liberar, atualizado durante a análise. Itens sem nada para limpar saem da lista assim que são analisados.
 
-O botão "Excluir" só fica ativo quando a análise termina. Ele apaga os itens marcados e usa a mesma barra e o mesmo texto para mostrar o andamento. No fim, cada item mostra quanto liberou. Arquivos em uso são pulados e contados como "em uso ou bloqueados".
+Os botões da barra superior mostram só ícones; passe o mouse sobre um para ver o que ele faz. O botão de excluir (🗑) só fica ativo quando a análise termina. Ele apaga os itens marcados e usa a mesma barra e o mesmo texto para mostrar o andamento. No fim, cada item mostra quanto liberou. Arquivos em uso são pulados e contados como "em uso ou bloqueados".
 
-Na barra inferior:
+Também na barra superior:
 
-- "Sessões de IA com mais de N dias": idade mínima das sessões de IA apagadas. O padrão é 15 dias. Mudar o valor refaz a análise.
-- "Abrir como administrador": reabre o wclear com permissão de administrador. Sem ela, alguns itens da Limpeza de Disco (Windows Update, instalações anteriores do Windows, despejos de memória do sistema) e as entradas do registro em `HKLM` ficam de fora.
-- Tema claro ou escuro e idioma.
+- ⟳ refaz a análise.
+- 🕑 N dias: idade mínima das sessões de IA apagadas. O padrão é 15 dias. Mudar o valor refaz a análise.
+- 🛡 (abrir como administrador): reabre o wclear com permissão de administrador. Sem ela, alguns itens da Limpeza de Disco (Windows Update, instalações anteriores do Windows, despejos de memória do sistema) e as entradas do registro em `HKLM` ficam de fora.
+- ☀/🌙 alterna entre os temas claro e escuro, e 🌐 escolhe o idioma.
+
+A barra inferior mostra o total selecionado e, depois da limpeza, o espaço liberado.
 
 Como os outros apps da pasta raiz do instalador, o wclear está no `PATH`. Dá para abrir com `wclear` em qualquer terminal.
 

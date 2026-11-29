@@ -6,15 +6,18 @@ Frees disk space on Windows. It runs the same handlers as Windows Disk Cleanup (
 
 ## How to use
 
-wclear scans the computer when it opens. The bar at the top shows the progress, with the item being scanned right below it. The list underneath shows each item and the space it will free, updated during the scan. Items with nothing to clean leave the list as soon as they are scanned.
+wclear scans the computer when it opens. The thin bar at the top left shows the progress, with the percentage and the item being scanned right below it. The list underneath shows each item and the space it will free, updated during the scan. Items with nothing to clean leave the list as soon as they are scanned.
 
-The "Delete" button is enabled only when the scan finishes. It removes the checked items and uses the same bar and line to show its progress. At the end, each item shows how much it freed. Files in use are skipped and counted as "in use or locked".
+The toolbar buttons show only icons; hover over one to see what it does. The delete button (🗑) is enabled only when the scan finishes. It removes the checked items and uses the same bar and line to show its progress. At the end, each item shows how much it freed. Files in use are skipped and counted as "in use or locked".
 
-In the bottom bar:
+Also in the toolbar:
 
-- "AI sessions older than N days": minimum age of the AI sessions removed. The default is 15 days. Changing it runs the scan again.
-- "Run as administrator": opens wclear again with administrator rights. Without them, some Disk Cleanup items (Windows Update, previous Windows installations, system memory dumps) and the registry entries under `HKLM` are left out.
-- Light or dark theme and language.
+- ⟳ scans again.
+- 🕑 N days: minimum age of the AI sessions removed. The default is 15 days. Changing it runs the scan again.
+- 🛡 (run as administrator): opens wclear again with administrator rights. Without them, some Disk Cleanup items (Windows Update, previous Windows installations, system memory dumps) and the registry entries under `HKLM` are left out.
+- ☀/🌙 switch between the light and dark themes, and 🌐 picks the language.
+
+The bottom bar shows the total selected and, after cleaning, the space freed.
 
 Like the other apps in the installer's root folder, wclear is on the `PATH`. Type `wclear` in any terminal to open it.
 
