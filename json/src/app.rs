@@ -6,6 +6,7 @@ use eframe::egui::{
     Stroke, TextBuffer, TextEdit, Ui, UiBuilder, Vec2,
 };
 
+use common::window::WindowState;
 use common::{Lang, tr};
 
 use crate::config::Config;
@@ -30,6 +31,7 @@ pub struct JsonApp {
     input_memo: Memo,
     output_memo: Memo,
     lang: Lang,
+    window: Option<WindowState>,
 }
 
 impl JsonApp {
@@ -47,6 +49,7 @@ impl JsonApp {
             input_memo: Memo::default(),
             output_memo: Memo::default(),
             lang: cfg.language,
+            window: cfg.window,
         };
         app.apply_style(&cc.egui_ctx);
         app
@@ -81,7 +84,23 @@ impl JsonApp {
             font_size: self.font_size,
             indent: self.indent,
             split: self.split,
+            window: self.window,
         }
+    }
+
+    /// Remembers the window size and position for the next start.
+    fn track_window(&mut self, ctx: &egui::Context) {
+        ctx.input(|i| {
+            let vp = i.viewport();
+            common::window::track(
+                &mut self.window,
+                vp.minimized == Some(true),
+                vp.maximized == Some(true) || vp.fullscreen == Some(true),
+                vp.outer_rect.map(|r| (r.min.x, r.min.y)),
+                vp.inner_rect.map(|r| (r.width(), r.height())),
+                vp.native_pixels_per_point.unwrap_or(1.0),
+            );
+        });
     }
 
     /// Reprocessa a entrada. Se estiver inválida, a saída anterior é mantida
@@ -389,6 +408,7 @@ impl eframe::App for JsonApp {
     }
 
     fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
+        self.track_window(ui.ctx());
         // Arquivos arrastados para a janela vão para a entrada.
         let dropped = ui.input(|i| i.raw.dropped_files.first().map(|f| f.path().to_path_buf()));
         if let Some(path) = dropped {

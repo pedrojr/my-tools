@@ -34,6 +34,11 @@ impl Row {
         self.bytes > 0 || self.count > 0
     }
 
+    /// Rows whose checkbox the user can change once the scan is over.
+    fn toggleable(&self) -> bool {
+        self.has_work() && self.cleaned.is_none()
+    }
+
     fn weight(&self) -> u64 {
         self.bytes + self.count * 4096 + 1
     }
@@ -192,6 +197,20 @@ impl WclearApp {
         matches!(self.phase, Phase::Scanning | Phase::Cleaning)
     }
 
+    /// `true` when every item that can be selected is selected.
+    fn all_checked(&self) -> bool {
+        let mut rows = self.rows.iter().filter(|r| r.toggleable()).peekable();
+        rows.peek().is_some() && rows.all(|r| r.checked)
+    }
+
+    /// Selects or clears every item that can be selected, and remembers it.
+    fn set_all(&mut self, on: bool) {
+        for r in self.rows.iter_mut().filter(|r| r.toggleable()) {
+            r.checked = on;
+            self.cfg.selection.insert(r.info.id.clone(), on);
+        }
+    }
+
     // ---------- Layout ----------
 
     /// Top bar: a thin progress bar with its status line on the left, and
@@ -297,7 +316,28 @@ impl WclearApp {
                     self.start_scan();
                 }
 
-                ui.add_space(12.0);
+                ui.separator();
+                // Select or clear every item with something to clean, right after the progress bar.
+                let all = self.all_checked();
+                let (glyph, hint) = if all {
+                    ("☐", tr("Desmarcar todos", "Clear all"))
+                } else {
+                    ("☑", tr("Marcar todos", "Select all"))
+                };
+                let can_toggle = self.phase == Phase::Ready && self.rows.iter().any(Row::toggleable);
+                if ui
+                    .add_enabled(can_toggle, egui::Button::new(icon(glyph)))
+                    .on_hover_text(hint)
+                    .on_disabled_hover_text(tr(
+                        "Marcar/desmarcar todos: disponível quando a análise terminar",
+                        "Select/clear all: available when the scan finishes",
+                    ))
+                    .clicked()
+                {
+                    self.set_all(!all);
+                }
+
+                ui.add_space(8.0);
                 // What is left of the row: progress bar over the status line.
                 let width = ui.available_width().max(60.0);
                 ui.allocate_ui_with_layout(Vec2::new(width, 0.0), Layout::top_down(Align::Min), |ui| {
@@ -476,6 +516,18 @@ impl eframe::App for WclearApp {
     }
 
     fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
+        // Remembers the window size and position for the next start.
+        ui.ctx().input(|i| {
+            let vp = i.viewport();
+            common::window::track(
+                &mut self.cfg.window,
+                vp.minimized == Some(true),
+                vp.maximized == Some(true) || vp.fullscreen == Some(true),
+                vp.outer_rect.map(|r| (r.min.x, r.min.y)),
+                vp.inner_rect.map(|r| (r.width(), r.height())),
+                vp.native_pixels_per_point.unwrap_or(1.0),
+            );
+        });
         self.poll();
         if self.busy() {
             ui.ctx().request_repaint_after(Duration::from_millis(100));

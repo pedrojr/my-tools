@@ -3,6 +3,7 @@
 use std::collections::BTreeMap;
 
 use common::Lang;
+use common::window::WindowState;
 use serde::{Deserialize, Serialize};
 
 pub const APP: &str = "wclear";
@@ -21,11 +22,19 @@ pub struct Config {
     pub session_days: u32,
     /// Checkboxes the user changed, by item id. Items not listed use their default.
     pub selection: BTreeMap<String, bool>,
+    /// Last window size and position.
+    pub window: Option<WindowState>,
 }
 
 impl Default for Config {
     fn default() -> Self {
-        Self { language: Lang::default(), dark: None, session_days: SESSION_DAYS, selection: BTreeMap::new() }
+        Self {
+            language: Lang::default(),
+            dark: None,
+            session_days: SESSION_DAYS,
+            selection: BTreeMap::new(),
+            window: None,
+        }
     }
 }
 

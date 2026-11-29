@@ -14,8 +14,9 @@ use eframe::egui::{
 use image::DynamicImage;
 
 use camera::{CamMsg, CameraSession};
+use common::window::WindowState;
 use common::{Lang, tr};
-use config::{Config, WindowState};
+use config::Config;
 
 /// Smallest and largest side of the QR code box.
 const QR_MIN: f32 = 240.0;
@@ -333,18 +334,14 @@ impl App {
     fn track_window(&mut self, ctx: &egui::Context) {
         ctx.input(|i| {
             let vp = i.viewport();
-            if vp.minimized == Some(true) || vp.maximized == Some(true) || vp.fullscreen == Some(true) {
-                return;
-            }
-            if let (Some(outer), Some(inner)) = (vp.outer_rect, vp.inner_rect) {
-                self.window = Some(WindowState {
-                    x: outer.min.x,
-                    y: outer.min.y,
-                    w: inner.width(),
-                    h: inner.height(),
-                    ppp: vp.native_pixels_per_point.unwrap_or(1.0),
-                });
-            }
+            common::window::track(
+                &mut self.window,
+                vp.minimized == Some(true),
+                vp.maximized == Some(true) || vp.fullscreen == Some(true),
+                vp.outer_rect.map(|r| (r.min.x, r.min.y)),
+                vp.inner_rect.map(|r| (r.width(), r.height())),
+                vp.native_pixels_per_point.unwrap_or(1.0),
+            );
         });
     }
 
@@ -603,7 +600,7 @@ impl eframe::App for App {
 fn main() -> eframe::Result {
     let config = Config::load();
     config.language.set();
-    let saved = config.window.filter(config::is_visible_on_some_monitor);
+    let saved = config.window.filter(WindowState::on_screen);
 
     let mut viewport = egui::ViewportBuilder::default()
         .with_title(window_title())
@@ -612,7 +609,7 @@ fn main() -> eframe::Result {
         .with_drag_and_drop(true);
     let centered = match saved {
         Some(s) => {
-            viewport = viewport.with_position([s.x, s.y]).with_inner_size([s.w, s.h]);
+            viewport = viewport.with_position([s.x, s.y]).with_inner_size([s.w, s.h]).with_maximized(s.maximized);
             false
         }
         None => {

@@ -5,9 +5,11 @@
 //! - [`autostart`]: "start with Windows" through the user's `Run` registry key.
 //! - [`instance`]: single-instance guard.
 //! - [`tray`]: notification-area icon and popup menu (Win32).
+//! - [`window`]: last window size and position.
 
 pub mod lang;
 pub mod paths;
+pub mod window;
 
 #[cfg(windows)]
 pub mod autostart;

@@ -1,6 +1,7 @@
 //! Settings saved in `json.config.json`, next to the executable.
 
 use common::Lang;
+use common::window::WindowState;
 use serde::{Deserialize, Serialize};
 
 use crate::json::Indent;
@@ -20,11 +21,20 @@ pub struct Config {
     pub indent: Indent,
     /// Share of the width taken by the left panel (0.15 to 0.85).
     pub split: f32,
+    /// Last window size and position.
+    pub window: Option<WindowState>,
 }
 
 impl Default for Config {
     fn default() -> Self {
-        Self { language: Lang::default(), dark: None, font_size: 14.0, indent: Indent::default(), split: 0.5 }
+        Self {
+            language: Lang::default(),
+            dark: None,
+            font_size: 14.0,
+            indent: Indent::default(),
+            split: 0.5,
+            window: None,
+        }
     }
 }
 
