@@ -1,7 +1,7 @@
 ﻿; Inno Setup script for the my-tools apps.
 ;
 ; Build the apps first (cargo build --release --workspace), then:
-;   iscc /DAppVersion=1.1.0 installer\my-tools.iss
+;   iscc /DAppVersion=1.2.0 installer\my-tools.iss
 ; The installer is written to dist\.
 ;
 ; Everything is installed per user, without administrator rights, in

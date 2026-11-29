@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/common", "claude-use", "gmeet", "json", "prtscn", "qrcode", "wclear"]
 
 [workspace.package]
-version = "1.1.0"
+version = "1.2.0"
 authors = ["Pedro Júnior"]
 license = "MIT"
 repository = "https://github.com/pedrojr/my-tools"

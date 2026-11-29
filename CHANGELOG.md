@@ -4,6 +4,20 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-29
+
+### Added
+
+- gmeet: the installer's build can carry the project's Google OAuth client, so signing in only takes the approval in the browser. The maintainer setup is in `docs/google-oauth.md`; a `credentials.json` still works and takes precedence.
+- `PRIVACY.md` lists what claude-use and gmeet send over the network and what they keep on disk.
+- wclear: a button right after the progress bar checks or unchecks every item at once. It shows only an icon, with a tooltip.
+- JSON Formatter and wclear reopen with the size and position you left them in, maximized included. QR Code Reader already did this and now also remembers when the window was maximized. A position that no longer fits on any monitor is ignored, and the window opens centered.
+
+### Changed
+
+- GitHub release notes now come from this changelog instead of the commit list.
+- The README images are now in English in the English READMEs and in Portuguese in the Portuguese ones. They show the current UI, and wclear has a screenshot for the first time.
+
 ## [1.1.0] - 2026-11-27
 
 ### Added
