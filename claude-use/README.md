@@ -34,7 +34,7 @@ You need to be logged in to Claude Code with a Claude subscription (Pro, Max, Te
 | Hide / Show | Hides the widget; the tray icon stays |
 | Reset position | Moves the widget back to the right edge of the main screen |
 | Start with Windows | Starts claude-use when you log in |
-| Open configuration file | Opens `config.json` |
+| Open configuration file | Opens `claude-use.config.json` |
 | Language | Portuguese (default) or English |
 | Quit | Closes claude-use |
 
@@ -42,7 +42,7 @@ From a terminal, `claude-use.exe --print` prints the usage and exits. `claude-us
 
 ## Configuration
 
-Settings live in `config.json`, next to `claude-use.exe`. If that folder is read-only, the file goes to `%APPDATA%\my-tools\claude-use\config.json`.
+Settings live in `claude-use.config.json`, next to `claude-use.exe`. If that folder is read-only, the file goes to `%APPDATA%\my-tools\claude-use\claude-use.config.json`.
 
 | Key | Default | Meaning |
 | --- | --- | --- |

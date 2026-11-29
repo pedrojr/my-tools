@@ -43,13 +43,13 @@ Start gmeet and click its tray icon. Hovering the icon shows the next meeting.
 | Sign in with Google | Opens the consent page in your browser. While it waits, clicking it again cancels. After sign-in it becomes "Sign out" |
 | Start with Windows | Starts gmeet when you log in |
 | Pause automatic opening | Keeps the calendar in sync but opens nothing |
-| Open configuration folder | Opens the folder with `config.json`, `credentials.json` and the log |
+| Open configuration folder | Opens the folder with `gmeet.config.json`, `credentials.json` and the log |
 | Language | Portuguese (default) or English |
 | Quit gmeet | Closes gmeet |
 
 ## Configuration
 
-Settings live in `config.json`, next to `gmeet.exe`. If that folder is read-only, the files go to `%APPDATA%\my-tools\gmeet`. Edit the file while gmeet is closed.
+Settings live in `gmeet.config.json`, next to `gmeet.exe`. If that folder is read-only, the files go to `%APPDATA%\my-tools\gmeet`. Edit the file while gmeet is closed.
 
 | Key | Default | Meaning |
 | --- | --- | --- |

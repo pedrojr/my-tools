@@ -1,4 +1,4 @@
-//! Configuração persistida em `config.json`, na mesma pasta do executável.
+//! Configuração persistida em `prtscn.config.json`, na mesma pasta do executável.
 
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
@@ -72,7 +72,7 @@ impl Default for Config {
 }
 
 impl Config {
-    /// `config.json` ao lado do executável. Se a pasta do executável não
+    /// `prtscn.config.json` ao lado do executável. Se a pasta do executável não
     /// aceitar escrita, usa `%APPDATA%\my-tools\prtscn`.
     pub fn caminho() -> PathBuf {
         common::paths::config_file("prtscn")
@@ -163,7 +163,7 @@ pub fn parse_hex(s: &str) -> Option<(u8, u8, u8)> {
 
 /// Pasta padrão dos prints: `Imagens\Screenshots` do usuário, a mesma do
 /// Win + PrtScn. Respeita redirecionamento (OneDrive, por exemplo). O usuário
-/// pode trocar depois pelo menu da bandeja ou no `config.json`.
+/// pode trocar depois pelo menu da bandeja ou no `prtscn.config.json`.
 fn pasta_screenshots() -> PathBuf {
     crate::win::known_folder_screenshots()
         .or_else(|| crate::win::known_folder_pictures().map(|p| p.join("Screenshots")))

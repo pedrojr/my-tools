@@ -81,7 +81,7 @@ Clique no ícone para capturar. O botão direito abre o menu:
 
 ## Configuração
 
-O arquivo `config.json` fica na mesma pasta do `prtscn.exe` e é criado na primeira execução. Se essa pasta não aceitar escrita (por exemplo, dentro de `Program Files`), o arquivo vai para `%APPDATA%\my-tools\prtscn\config.json`.
+O arquivo `prtscn.config.json` fica na mesma pasta do `prtscn.exe` e é criado na primeira execução. Se essa pasta não aceitar escrita (por exemplo, dentro de `Program Files`), o arquivo vai para `%APPDATA%\my-tools\prtscn\prtscn.config.json`.
 
 ```json
 {
@@ -145,7 +145,7 @@ Para desenvolver:
 | `src/save.rs` | PNG, área de transferência e diálogos |
 | `src/tray.rs` | Ícone e menu da bandeja |
 | `src/inicio.rs` | Início com o Windows (chave `Run` ou tarefa agendada) |
-| `src/config.rs` | Leitura e gravação do `config.json` |
+| `src/config.rs` | Leitura e gravação do `prtscn.config.json` |
 
 Os pixmaps guardam os bytes em BGRA, a ordem do GDI. Por isso `Cor::paint` troca vermelho e azul ao passar a cor para o tiny-skia, e a conversão para RGBA só acontece na hora de gravar o PNG.
 

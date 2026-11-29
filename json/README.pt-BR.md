@@ -26,7 +26,7 @@ A ordem das chaves é mantida e números grandes não perdem precisão (`1234567
 
 ## Configuração
 
-As opções ficam em `config.json`, na mesma pasta do executável, e são gravadas ao fechar a janela.
+As opções ficam em `json.config.json`, na mesma pasta do executável, e são gravadas ao fechar a janela.
 
 | Chave | Padrão | Significado |
 |---|---|---|
@@ -36,7 +36,7 @@ As opções ficam em `config.json`, na mesma pasta do executável, e são gravad
 | `indent` | `"spaces2"` | `"spaces2"`, `"spaces4"` ou `"tab"`. |
 | `split` | `0.5` | Fração da largura ocupada pelo painel da esquerda. |
 
-Se a pasta não aceitar escrita, o arquivo vai para `%APPDATA%\my-tools\json\config.json`.
+Se a pasta não aceitar escrita, o arquivo vai para `%APPDATA%\my-tools\json\json.config.json`.
 
 ## Compilar
 

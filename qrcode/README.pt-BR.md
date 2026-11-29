@@ -21,7 +21,7 @@ Quando a imagem tem mais de um QR Code, todos são lidos, um por linha.
 
 ## Configuração
 
-As opções ficam em `config.json`, na mesma pasta do executável, e são gravadas ao fechar a janela.
+As opções ficam em `qrcode.config.json`, na mesma pasta do executável, e são gravadas ao fechar a janela.
 
 | Chave | Padrão | Significado |
 |---|---|---|
@@ -29,7 +29,7 @@ As opções ficam em `config.json`, na mesma pasta do executável, e são gravad
 | `window` | `null` | Última posição e tamanho da janela. |
 | `last_dir` | `null` | Última pasta usada para abrir e salvar. |
 
-Se a pasta não aceitar escrita, o arquivo vai para `%APPDATA%\my-tools\qrcode\config.json`.
+Se a pasta não aceitar escrita, o arquivo vai para `%APPDATA%\my-tools\qrcode\qrcode.config.json`.
 
 ## Compilar
 

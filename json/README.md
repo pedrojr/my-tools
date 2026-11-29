@@ -26,7 +26,7 @@ Key order is kept and large numbers keep their precision (`123456789012345678901
 
 ## Configuration
 
-Settings are saved in `config.json`, in the same folder as the executable, when the window closes.
+Settings are saved in `json.config.json`, in the same folder as the executable, when the window closes.
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -36,7 +36,7 @@ Settings are saved in `config.json`, in the same folder as the executable, when 
 | `indent` | `"spaces2"` | `"spaces2"`, `"spaces4"` or `"tab"`. |
 | `split` | `0.5` | Share of the width taken by the left panel. |
 
-If the folder is read-only, the file goes to `%APPDATA%\my-tools\json\config.json`.
+If the folder is read-only, the file goes to `%APPDATA%\my-tools\json\json.config.json`.
 
 ## Build
 

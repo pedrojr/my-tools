@@ -1,4 +1,4 @@
-//! Settings saved in `config.json`, next to the executable.
+//! Settings saved in `claude-use.config.json`, next to the executable.
 
 use common::Lang;
 use serde::{Deserialize, Serialize};

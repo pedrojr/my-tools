@@ -42,7 +42,7 @@ cargo test --workspace
 ## Guidelines
 
 - Every user-facing text goes through `common::tr("português", "English")`, with both versions side by side.
-- New settings go in the app's `config.json` with a default value, and in the app's two READMEs.
+- New settings go in the app's `<app>.config.json` with a default value, and in the app's two READMEs.
 - Keep each app independent. Code shared by two or more apps belongs in `crates/common`.
 - Update both READMEs (`README.md` and `README.pt-BR.md`) when behaviour changes.
 

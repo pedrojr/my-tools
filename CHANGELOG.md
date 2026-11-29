@@ -4,6 +4,21 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-27
+
+### Added
+
+- wclear: frees disk space on Windows. It runs the Windows Disk Cleanup handlers and also cleans temporary files, browser and app caches, AI sessions older than 15 days (configurable) and leftovers of uninstalled programs, including orphan registry entries (backed up to `.reg` files first).
+
+### Changed
+
+- The installer puts JSON Formatter, QR Code Reader, claude-use and wclear in the root of the install folder and adds that folder to the user's `PATH`. prtscn and gmeet keep their own subfolders.
+- Each app's settings file is now `<app>.config.json`, so apps that share a folder do not overwrite each other. The installer and the apps rename the old `config.json`.
+
+### Fixed
+
+- The uninstaller icon in "Installed apps" no longer depends on prtscn being installed.
+
 ## [1.0.0]
 
 ### Added
@@ -21,5 +36,6 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - QR Code Reader: text on the left and the generated code on the right, in a larger window.
 - Every app keeps its `config.json` next to its executable.
 
-[Unreleased]: https://github.com/pedrojr/my-tools/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/pedrojr/my-tools/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/pedrojr/my-tools/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/pedrojr/my-tools/releases/tag/v1.0.0

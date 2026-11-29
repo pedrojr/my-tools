@@ -660,7 +660,7 @@ dependencies = [
 
 [[package]]
 name = "claude-use"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "chrono",
  "fontdue",
@@ -1717,7 +1717,7 @@ dependencies = [
 
 [[package]]
 name = "gmeet"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "base64",
  "chrono",
@@ -2093,7 +2093,7 @@ dependencies = [
 
 [[package]]
 name = "json-formatter"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "eframe",
  "mytools-common",
@@ -2332,7 +2332,7 @@ dependencies = [
 
 [[package]]
 name = "mytools-common"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3204,7 +3204,7 @@ checksum = "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5"
 
 [[package]]
 name = "prtscn"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "fontdue",
  "mytools-common",
@@ -3233,7 +3233,7 @@ dependencies = [
 
 [[package]]
 name = "qrcode-reader"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "arboard",
  "eframe",
@@ -4507,6 +4507,19 @@ dependencies = [
  "log",
  "once_cell",
  "pkg-config",
+]
+
+[[package]]
+name = "wclear"
+version = "1.1.0"
+dependencies = [
+ "eframe",
+ "mytools-common",
+ "serde",
+ "serde_json",
+ "windows",
+ "windows-core",
+ "winresource",
 ]
 
 [[package]]

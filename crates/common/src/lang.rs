@@ -1,5 +1,5 @@
 //! UI language. Every app starts in Brazilian Portuguese and lets the user
-//! switch to English; the choice is saved in the app's own `config.json`.
+//! switch to English; the choice is saved in the app's own `<app>.config.json`.
 
 use std::sync::atomic::{AtomicU8, Ordering};
 

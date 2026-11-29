@@ -42,7 +42,7 @@ cargo test --workspace
 ## Diretrizes
 
 - Todo texto exibido ao usuário passa por `common::tr("português", "English")`, com as duas versões lado a lado.
-- Opções novas vão no `config.json` do app, com valor padrão, e nos dois READMEs do app.
+- Opções novas vão no `<app>.config.json` do app, com valor padrão, e nos dois READMEs do app.
 - Mantenha cada app independente. Código usado por dois ou mais apps fica em `crates/common`.
 - Atualize os dois READMEs (`README.md` e `README.pt-BR.md`) quando o comportamento mudar.
 

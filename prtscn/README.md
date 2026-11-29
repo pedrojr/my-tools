@@ -81,7 +81,7 @@ Click the icon to capture. The right button opens the menu:
 
 ## Configuration
 
-`config.json` sits in the same folder as `prtscn.exe` and is created on the first run. If that folder is read-only (inside `Program Files`, for example), the file goes to `%APPDATA%\my-tools\prtscn\config.json`. The keys keep their Portuguese names.
+`prtscn.config.json` sits in the same folder as `prtscn.exe` and is created on the first run. If that folder is read-only (inside `Program Files`, for example), the file goes to `%APPDATA%\my-tools\prtscn\prtscn.config.json`. The keys keep their Portuguese names.
 
 ```json
 {
@@ -153,7 +153,7 @@ For development:
 | `src/save.rs` | PNG, clipboard and dialogs |
 | `src/tray.rs` | Tray icon and menu |
 | `src/inicio.rs` | Start with Windows (`Run` key or scheduled task) |
-| `src/config.rs` | Reading and writing `config.json` |
+| `src/config.rs` | Reading and writing `prtscn.config.json` |
 
 Pixmaps keep their bytes in BGRA, the GDI order. That is why `Cor::paint` swaps red and blue when passing a color to tiny-skia, and the conversion to RGBA only happens when the PNG is written.
 

@@ -1,0 +1,35 @@
+[package]
+name = "wclear"
+description = "Frees disk space on Windows: Disk Cleanup handlers, temporary files, caches, old AI sessions and leftovers of uninstalled apps"
+version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+edition = "2024"
+
+[dependencies]
+mytools-common = { path = "../crates/common" }
+eframe = { version = "0.37.0", default-features = false, features = ["accesskit", "default_fonts", "glow", "wayland", "x11"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+
+[target."cfg(windows)".dependencies]
+# Needed by the `#[implement]` macro of the windows crate.
+windows-core = "0.62.2"
+
+[target."cfg(windows)".dependencies.windows]
+version = "0.62.2"
+features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_UI_LegacyWindowsEnvironmentFeatures",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+]
+
+[build-dependencies]
+winresource = "0.1"

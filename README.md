@@ -5,7 +5,7 @@
 [![CI](https://github.com/pedrojr/my-tools/actions/workflows/ci.yml/badge.svg)](https://github.com/pedrojr/my-tools/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Small Windows desktop tools, written in Rust and shipped in a single installer. Every app has a Portuguese (default) and an English interface, and keeps its settings in a `config.json` inside its own folder.
+Small Windows desktop tools, written in Rust and shipped in a single installer. Every app has a Portuguese (default) and an English interface, and keeps its settings in its own `<app>.config.json` next to the executable.
 
 ## The apps
 
@@ -15,6 +15,7 @@ Small Windows desktop tools, written in Rust and shipped in a single installer. 
 | <img src="qrcode/assets/qrcode.png" width="40" alt=""> | [QR Code Reader](qrcode/README.md) | Reads QR codes from images, the clipboard or the camera, and generates new ones from text. |
 | <img src="prtscn/assets/prtscn.png" width="40" alt=""> | [prtscn](prtscn/README.md) | Print Screen replacement with annotations and system design objects (servers, databases, queues and more). |
 | <img src="claude-use/assets/claude-use.png" width="40" alt=""> | [claude-use](claude-use/README.md) | Round widget with your Claude usage: session on the outer ring, week on the inner ring. |
+| <img src="wclear/assets/wclear.png" width="40" alt=""> | [wclear](wclear/README.md) | Frees disk space: Windows Disk Cleanup, temporary files, browser and app caches, old AI sessions and leftovers of uninstalled programs. |
 | <img src="gmeet/assets/gmeet.png" width="40" alt=""> | [gmeet](gmeet/README.md) | Opens each Google Meet call from Google Calendar in the right Chrome profile, five minutes before it starts. |
 
 ### JSON Formatter
@@ -41,20 +42,20 @@ Small Windows desktop tools, written in Rust and shipped in a single installer. 
 
 Download `my-tools-setup-<version>.exe` from the [releases page](https://github.com/pedrojr/my-tools/releases) and run it. The installer:
 
-- installs for the current user only, without administrator rights, in `%LOCALAPPDATA%\Programs\my-tools`, one folder per app;
+- installs for the current user only, without administrator rights, in `%LOCALAPPDATA%\Programs\my-tools`. JSON Formatter, QR Code Reader, claude-use and wclear go in that folder, which is added to your `PATH` so you can run `json-formatter`, `qrcode-reader`, `claude-use` and `wclear` from any terminal; prtscn and gmeet get their own subfolders;
 - lets you pick which apps to install;
 - can start prtscn, claude-use and gmeet with Windows;
 - uses the language you pick in the installer as the starting language of the apps.
 
 The binaries are not code signed, so Windows SmartScreen asks for confirmation the first time.
 
-To uninstall, use "Installed apps" in Windows Settings. The uninstaller closes the running apps and removes their startup entries.
+To uninstall, use "Installed apps" in Windows Settings. The uninstaller closes the running apps, removes their startup entries and takes the folder off the `PATH`.
 
 ## Language and settings
 
-Each app starts in Brazilian Portuguese. Switch to English from the app itself: the language picker in the toolbar (JSON Formatter, QR Code Reader) or the "Idioma / Language" submenu of the tray icon (prtscn, claude-use, gmeet).
+Each app starts in Brazilian Portuguese. Switch to English from the app itself: the language picker in the toolbar (JSON Formatter, QR Code Reader, wclear) or the "Idioma / Language" submenu of the tray icon (prtscn, claude-use, gmeet).
 
-Settings are saved in `config.json` next to each executable, for example `%LOCALAPPDATA%\Programs\my-tools\prtscn\config.json`. If an app runs from a read-only folder, its settings go to `%APPDATA%\my-tools\<app>` instead. Each app's README lists its keys.
+Settings are saved in `<app>.config.json` next to each executable, for example `%LOCALAPPDATA%\Programs\my-tools\wclear.config.json` or `%LOCALAPPDATA%\Programs\my-tools\prtscn\prtscn.config.json`. Since several apps share the root folder, each file is named after its app. When you upgrade from 1.0.0, the installer renames the old `config.json` files. If an app runs from a read-only folder, its settings go to `%APPDATA%\my-tools\<app>` instead. Each app's README lists its keys.
 
 ## Build from source
 
@@ -69,7 +70,7 @@ cargo build --release --workspace
 The executables are written to `target\release`. To build the installer, install [Inno Setup 6](https://jrsoftware.org/isinfo.php) and run:
 
 ```powershell
-& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=1.0.0 installer\my-tools.iss
+& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=1.1.0 installer\my-tools.iss
 ```
 
 The installer is written to `dist\`.
@@ -79,7 +80,7 @@ The installer is written to `dist\`.
 | Path | Contents |
 | --- | --- |
 | `crates/common` | Code shared by the apps: language, config location, start with Windows, single instance, tray icon |
-| `json`, `qrcode`, `prtscn`, `claude-use`, `gmeet` | One crate per app, each with its own README |
+| `json`, `qrcode`, `prtscn`, `claude-use`, `gmeet`, `wclear` | One crate per app, each with its own README |
 | `installer/my-tools.iss` | Inno Setup script |
 | `.github/workflows/ci.yml` | Format, lint, test, release build and installer on every push; GitHub release on `v*` tags |
 

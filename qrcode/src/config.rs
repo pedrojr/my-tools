@@ -1,4 +1,4 @@
-//! Settings saved in `config.json`, next to the executable.
+//! Settings saved in `qrcode.config.json`, next to the executable.
 
 use std::path::PathBuf;
 

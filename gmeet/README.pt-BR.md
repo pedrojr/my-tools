@@ -43,13 +43,13 @@ Abra o gmeet e clique no ícone da bandeja. Passar o mouse sobre o ícone mostra
 | Entrar com o Google | Abre a página de consentimento no navegador. Enquanto espera, clicar de novo cancela. Depois do login vira "Sair da conta" |
 | Iniciar com o Windows | Abre o gmeet no logon |
 | Pausar abertura automática | Continua sincronizando a agenda, mas não abre nada |
-| Abrir pasta de configuração | Abre a pasta com `config.json`, `credentials.json` e o log |
+| Abrir pasta de configuração | Abre a pasta com `gmeet.config.json`, `credentials.json` e o log |
 | Idioma | Português (padrão) ou inglês |
 | Sair do gmeet | Fecha o gmeet |
 
 ## Configuração
 
-As opções ficam em `config.json`, ao lado do `gmeet.exe`. Se a pasta não aceitar escrita, os arquivos vão para `%APPDATA%\my-tools\gmeet`. Edite o arquivo com o gmeet fechado.
+As opções ficam em `gmeet.config.json`, ao lado do `gmeet.exe`. Se a pasta não aceitar escrita, os arquivos vão para `%APPDATA%\my-tools\gmeet`. Edite o arquivo com o gmeet fechado.
 
 | Chave | Padrão | Significado |
 | --- | --- | --- |

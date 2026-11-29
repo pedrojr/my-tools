@@ -21,7 +21,7 @@ When an image has more than one QR code, all of them are read, one per line.
 
 ## Configuration
 
-Settings are saved in `config.json`, in the same folder as the executable, when the window closes.
+Settings are saved in `qrcode.config.json`, in the same folder as the executable, when the window closes.
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -29,7 +29,7 @@ Settings are saved in `config.json`, in the same folder as the executable, when 
 | `window` | `null` | Last window position and size. |
 | `last_dir` | `null` | Last folder used in the open and save dialogs. |
 
-If the folder is read-only, the file goes to `%APPDATA%\my-tools\qrcode\config.json`.
+If the folder is read-only, the file goes to `%APPDATA%\my-tools\qrcode\qrcode.config.json`.
 
 ## Build
 

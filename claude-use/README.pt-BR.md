@@ -34,7 +34,7 @@ A atualização acontece a cada 5 minutos, logo depois que um limite reinicia e 
 | Ocultar / Mostrar | Esconde o widget; o ícone da bandeja continua |
 | Restaurar posição | Volta o widget para a borda direita da tela principal |
 | Iniciar com o Windows | Abre o claude-use no logon |
-| Abrir arquivo de configuração | Abre o `config.json` |
+| Abrir arquivo de configuração | Abre o `claude-use.config.json` |
 | Idioma | Português (padrão) ou inglês |
 | Sair | Fecha o claude-use |
 
@@ -42,7 +42,7 @@ No terminal, `claude-use.exe --print` mostra o uso e sai. `claude-use.exe --auto
 
 ## Configuração
 
-As opções ficam em `config.json`, ao lado do `claude-use.exe`. Se a pasta não aceitar escrita, o arquivo vai para `%APPDATA%\my-tools\claude-use\config.json`.
+As opções ficam em `claude-use.config.json`, ao lado do `claude-use.exe`. Se a pasta não aceitar escrita, o arquivo vai para `%APPDATA%\my-tools\claude-use\claude-use.config.json`.
 
 | Chave | Padrão | Significado |
 | --- | --- | --- |

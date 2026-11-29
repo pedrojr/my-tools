@@ -1,7 +1,7 @@
 //! Helpers shared by the my-tools apps.
 //!
 //! - [`lang`]: UI language (Brazilian Portuguese by default, English as an option).
-//! - [`paths`]: where each app keeps its `config.json` (next to its executable).
+//! - [`paths`]: where each app keeps its `<app>.config.json` (next to its executable).
 //! - [`autostart`]: "start with Windows" through the user's `Run` registry key.
 //! - [`instance`]: single-instance guard.
 //! - [`tray`]: notification-area icon and popup menu (Win32).
