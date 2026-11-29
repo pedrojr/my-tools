@@ -230,6 +230,43 @@ pub fn tray_icon(size: u32, v: &View) -> Option<Pixmap> {
 mod tests {
     use super::*;
 
+    /// Writes the README image (`docs/widget.bmp`) with sample values over a
+    /// dark background. Run with `cargo test -p claude-use -- --ignored docs_image`
+    /// and convert the BMP to PNG.
+    #[test]
+    #[ignore]
+    fn docs_image() {
+        let fonts = Fonts::load().expect("system fonts");
+        let v = View { session: Some(31.0), weekly: Some(8.0), error: false };
+        let px = widget(&fonts, 224, &v).expect("widget");
+        let (w, h) = (px.width(), px.height());
+        let bg = [0x1C_u8, 0x1C, 0x1C];
+        let mut bmp = Vec::new();
+        let row = (w * 3).div_ceil(4) * 4;
+        let size = 54 + row * h;
+        bmp.extend_from_slice(b"BM");
+        for v in [size, 0, 54, 40, w, h] {
+            bmp.extend_from_slice(&v.to_le_bytes());
+        }
+        bmp.extend_from_slice(&1u16.to_le_bytes());
+        bmp.extend_from_slice(&24u16.to_le_bytes());
+        for v in [0u32, row * h, 2835, 2835, 0, 0] {
+            bmp.extend_from_slice(&v.to_le_bytes());
+        }
+        for y in (0..h).rev() {
+            let start = bmp.len();
+            for x in 0..w {
+                // Premultiplied RGBA over the background.
+                let p = px.pixel(x, y).unwrap();
+                let a = 255 - p.alpha() as u32;
+                let mix = |c: u8, b: u8| (c as u32 + b as u32 * a / 255).min(255) as u8;
+                bmp.extend_from_slice(&[mix(p.blue(), bg[2]), mix(p.green(), bg[1]), mix(p.red(), bg[0])]);
+            }
+            bmp.resize(start + row as usize, 0);
+        }
+        std::fs::write(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/widget.bmp"), bmp).unwrap();
+    }
+
     #[test]
     fn colors_follow_the_level() {
         assert_eq!(level(SESSION, 10.0), rgb(SESSION, 1.0));

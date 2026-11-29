@@ -4,7 +4,7 @@ Português (Brasil) | [English](README.md)
 
 Aplicativo desktop para formatar JSON. Você cola o JSON no painel da esquerda e a versão formatada aparece na direita enquanto digita.
 
-![JSON Formatter](docs/screenshot.png)
+![JSON Formatter](docs/screenshot-pt-BR.png)
 
 ## Funções
 
@@ -35,6 +35,7 @@ As opções ficam em `json.config.json`, na mesma pasta do executável, e são g
 | `font_size` | `14.0` | Tamanho da fonte do editor (9 a 28). |
 | `indent` | `"spaces2"` | `"spaces2"`, `"spaces4"` ou `"tab"`. |
 | `split` | `0.5` | Fração da largura ocupada pelo painel da esquerda. |
+| `window` | `null` | Última posição e tamanho da janela, e se estava maximizada. Se esse lugar não estiver mais em nenhum monitor, a janela abre centralizada. |
 
 Se a pasta não aceitar escrita, o arquivo vai para `%APPDATA%\my-tools\json\json.config.json`.
 

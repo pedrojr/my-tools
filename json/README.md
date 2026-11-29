@@ -4,7 +4,7 @@
 
 Desktop app that formats JSON. Paste JSON in the left panel and the formatted version shows up on the right as you type.
 
-![JSON Formatter](docs/screenshot.png)
+![JSON Formatter](docs/screenshot-en.png)
 
 ## Features
 
@@ -35,6 +35,7 @@ Settings are saved in `json.config.json`, in the same folder as the executable, 
 | `font_size` | `14.0` | Editor font size (9 to 28). |
 | `indent` | `"spaces2"` | `"spaces2"`, `"spaces4"` or `"tab"`. |
 | `split` | `0.5` | Share of the width taken by the left panel. |
+| `window` | `null` | Last window position and size, and whether it was maximized. If that spot is no longer on any monitor, the window opens centered. |
 
 If the folder is read-only, the file goes to `%APPDATA%\my-tools\json\json.config.json`.
 

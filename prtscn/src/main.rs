@@ -63,6 +63,12 @@ fn main() {
     {
         let args: Vec<String> = std::env::args().collect();
         if let Some(i) = args.iter().position(|a| a == "--demo") {
+            // Idioma opcional depois do arquivo, para gerar a imagem de cada README.
+            match args.get(i + 2).map(String::as_str) {
+                Some("en") => common::Lang::En.set(),
+                Some("pt-BR") => common::Lang::PtBr.set(),
+                _ => {}
+            }
             let fontes = Fontes::novas().expect("fontes");
             demo::gerar(args.get(i + 1).map(String::as_str).unwrap_or("demo.png"), &fontes);
             return;

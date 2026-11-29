@@ -4,7 +4,7 @@ Português (Brasil) | [English](README.md)
 
 Aplicativo desktop que lê QR Codes de um arquivo de imagem, da área de transferência ou da câmera, e gera um novo QR Code a partir de qualquer texto.
 
-![Leitor de QR Code](docs/screenshot.png)
+![Leitor de QR Code](docs/screenshot-pt-BR.png)
 
 O texto lido fica à esquerda, numa caixa que ocupa toda a altura da janela, e o QR Code gerado fica à direita.
 
@@ -29,7 +29,7 @@ As opções ficam em `qrcode.config.json`, na mesma pasta do executável, e são
 |---|---|---|
 | `language` | `"pt-BR"` | Idioma da interface: `"pt-BR"` ou `"en"`. |
 | `dark` | `null` | Tema escuro. `null` segue o sistema. |
-| `window` | `null` | Última posição e tamanho da janela. |
+| `window` | `null` | Última posição e tamanho da janela, e se estava maximizada. Se esse lugar não estiver mais em nenhum monitor, a janela abre centralizada. |
 | `last_dir` | `null` | Última pasta usada para abrir e salvar. |
 
 Se a pasta não aceitar escrita, o arquivo vai para `%APPDATA%\my-tools\qrcode\qrcode.config.json`.

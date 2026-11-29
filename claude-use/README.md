@@ -4,7 +4,7 @@
 
 Small round widget for Windows that shows how much of your Claude usage limits you have spent, using the same data as the `/usage` screen in Claude Code.
 
-![claude-use widget](docs/widget-en.png)
+![claude-use widget](docs/widget.png)
 
 - Outer ring: current session (the 5-hour window).
 - Inner ring: the week (all models).

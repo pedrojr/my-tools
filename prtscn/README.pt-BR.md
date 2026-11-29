@@ -4,7 +4,7 @@ Português (Brasil) | [English](README.md)
 
 Substituto do Print Screen do Windows. Fica na bandeja do sistema, intercepta a tecla PrtScn e abre uma tela de seleção com ferramentas de anotação e objetos para desenhar fluxos de system design.
 
-![Área selecionada com um fluxo de system design desenhado e a lista de objetos aberta na barra do topo](docs/demo.png)
+![Área selecionada com um fluxo de system design desenhado e a lista de objetos aberta na barra do topo](docs/demo-pt-BR.png)
 
 ## Atalhos globais
 

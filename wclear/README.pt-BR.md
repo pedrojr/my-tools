@@ -4,11 +4,13 @@ Português (Brasil) | [English](README.md)
 
 Libera espaço em disco no Windows. Roda os mesmos módulos da Limpeza de Disco do Windows (`cleanmgr.exe`) e também limpa caches de navegadores e aplicativos, sessões antigas de assistentes de IA e restos de programas desinstalados, inclusive no registro.
 
+![wclear depois da análise, com os itens agrupados por área e a barra de ferramentas no topo](docs/screenshot-pt-BR.png)
+
 ## Como usar
 
 Ao abrir, o wclear analisa o computador. A barra fina no topo, à esquerda, mostra o progresso e, logo abaixo, o percentual e o item que está sendo analisado. A lista embaixo mostra cada item com o espaço que ele vai liberar, atualizado durante a análise. Itens sem nada para limpar saem da lista assim que são analisados.
 
-Os botões da barra superior mostram só ícones; passe o mouse sobre um para ver o que ele faz. O botão de excluir (🗑) só fica ativo quando a análise termina. Ele apaga os itens marcados e usa a mesma barra e o mesmo texto para mostrar o andamento. No fim, cada item mostra quanto liberou. Arquivos em uso são pulados e contados como "em uso ou bloqueados".
+Os botões da barra superior mostram só ícones; passe o mouse sobre um para ver o que ele faz. O primeiro botão depois da barra de progresso marca ou desmarca todos os itens de uma vez (☑ marca todos, ☐ desmarca todos). O botão de excluir (🗑) só fica ativo quando a análise termina. Ele apaga os itens marcados e usa a mesma barra e o mesmo texto para mostrar o andamento. No fim, cada item mostra quanto liberou. Arquivos em uso são pulados e contados como "em uso ou bloqueados".
 
 Também na barra superior:
 
@@ -53,6 +55,7 @@ As opções ficam em `wclear.config.json`, na mesma pasta do executável, e são
 | `dark` | `null` | Tema escuro. `null` segue o sistema. |
 | `session_days` | `15` | Sessões de IA sem uso há mais dias que isso são apagadas (1 a 365). |
 | `selection` | `{}` | Caixas que você mudou, pelo id do item. Itens fora da lista usam o padrão. |
+| `window` | `null` | Última posição e tamanho da janela, e se estava maximizada. Se esse lugar não estiver mais em nenhum monitor, a janela abre centralizada. |
 
 Se a pasta não aceitar escrita, o arquivo vai para `%APPDATA%\my-tools\wclear\wclear.config.json`.
 

@@ -4,7 +4,7 @@
 
 Desktop app that reads QR codes from an image file, the clipboard or the camera, and generates a new QR code from any text.
 
-![QR Code Reader](docs/screenshot.png)
+![QR Code Reader](docs/screenshot-en.png)
 
 The text read from the code sits on the left, in a box that takes the full height of the window, and the generated QR code on the right.
 
@@ -29,7 +29,7 @@ Settings are saved in `qrcode.config.json`, in the same folder as the executable
 |---|---|---|
 | `language` | `"pt-BR"` | UI language: `"pt-BR"` or `"en"`. |
 | `dark` | `null` | Dark theme. `null` follows the system. |
-| `window` | `null` | Last window position and size. |
+| `window` | `null` | Last window position and size, and whether it was maximized. If that spot is no longer on any monitor, the window opens centered. |
 | `last_dir` | `null` | Last folder used in the open and save dialogs. |
 
 If the folder is read-only, the file goes to `%APPDATA%\my-tools\qrcode\qrcode.config.json`.

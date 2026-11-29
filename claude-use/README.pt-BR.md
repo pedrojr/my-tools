@@ -4,7 +4,7 @@ Português (Brasil) | [English](README.md)
 
 Widget redondo para Windows que mostra quanto dos limites de uso do Claude você já gastou, com os mesmos dados da tela `/usage` do Claude Code.
 
-![Widget do claude-use](docs/widget-pt-BR.png)
+![Widget do claude-use](docs/widget.png)
 
 - Anel externo: sessão atual (a janela de 5 horas).
 - Anel interno: a semana (todos os modelos).

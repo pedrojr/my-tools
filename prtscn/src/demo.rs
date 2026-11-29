@@ -1,7 +1,9 @@
 //! Renderização de demonstração para conferir o visual sem abrir o overlay.
-//! Uso (só em build de debug): `prtscn --demo saida.png`.
+//! Uso (só em build de debug): `prtscn --demo saida.png [pt-BR|en]`.
 
 use tiny_skia::Pixmap;
+
+use common::tr;
 
 use crate::annotations::Anotacao;
 use crate::objects;
@@ -34,7 +36,7 @@ pub fn gerar(caminho: &str, fontes: &Fontes) {
             tipo: objects::Tipo::Usuario,
             centro: (600.0, 420.0),
             lado: 64.0,
-            rotulo: "Cliente".into(),
+            rotulo: tr("Cliente", "Client").into(),
             tamanho: 13.0,
         },
         Anotacao::Objeto {
@@ -69,7 +71,7 @@ pub fn gerar(caminho: &str, fontes: &Fontes) {
             tipo: objects::Tipo::Fila,
             centro: (1080.0, 520.0),
             lado: 64.0,
-            rotulo: "Fila".into(),
+            rotulo: tr("Fila", "Queue").into(),
             tamanho: 13.0,
         },
         Anotacao::Seta { a: (636.0, 420.0), b: (722.0, 420.0), cor: Cor::hex(0x334155), espessura: 2.5 },

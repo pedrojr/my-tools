@@ -4,11 +4,13 @@
 
 Frees disk space on Windows. It runs the same handlers as Windows Disk Cleanup (`cleanmgr.exe`) and also cleans browser and app caches, old AI assistant sessions, and leftovers of uninstalled programs, registry included.
 
+![wclear after a scan, with the items grouped by area and the toolbar at the top](docs/screenshot-en.png)
+
 ## How to use
 
 wclear scans the computer when it opens. The thin bar at the top left shows the progress, with the percentage and the item being scanned right below it. The list underneath shows each item and the space it will free, updated during the scan. Items with nothing to clean leave the list as soon as they are scanned.
 
-The toolbar buttons show only icons; hover over one to see what it does. The delete button (🗑) is enabled only when the scan finishes. It removes the checked items and uses the same bar and line to show its progress. At the end, each item shows how much it freed. Files in use are skipped and counted as "in use or locked".
+The toolbar buttons show only icons; hover over one to see what it does. The first button after the progress bar checks or unchecks every item at once (☑ selects all, ☐ clears all). The delete button (🗑) is enabled only when the scan finishes. It removes the checked items and uses the same bar and line to show its progress. At the end, each item shows how much it freed. Files in use are skipped and counted as "in use or locked".
 
 Also in the toolbar:
 
@@ -53,6 +55,7 @@ Settings are saved in `wclear.config.json`, in the same folder as the executable
 | `dark` | `null` | Dark theme. `null` follows the system. |
 | `session_days` | `15` | AI sessions unused for more days than this are removed (1 to 365). |
 | `selection` | `{}` | Checkboxes you changed, by item id. Items not listed use their default. |
+| `window` | `null` | Last window position and size, and whether it was maximized. If that spot is no longer on any monitor, the window opens centered. |
 
 If the folder is read-only, the file goes to `%APPDATA%\my-tools\wclear\wclear.config.json`.
 

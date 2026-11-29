@@ -4,7 +4,7 @@
 
 Print Screen replacement for Windows. It sits in the system tray, catches the PrtScn key and opens a selection screen with annotation tools and objects for drawing system design flows.
 
-![Selected area with a system design flow and the object list open in the top toolbar](docs/demo.png)
+![Selected area with a system design flow and the object list open in the top toolbar](docs/demo-en.png)
 
 ## Global shortcuts
 
