@@ -116,6 +116,7 @@ Source: "{#Bin}\gmeet.exe"; DestDir: "{app}\gmeet"; Components: gmeet; Flags: ig
 Source: "..\gmeet\README.md"; DestDir: "{app}\gmeet"; Components: gmeet; Flags: ignoreversion
 Source: "..\gmeet\README.pt-BR.md"; DestDir: "{app}\gmeet"; Components: gmeet; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\JSON Formatter"; Filename: "{app}\json-formatter.exe"; Components: json

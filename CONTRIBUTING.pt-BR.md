@@ -39,6 +39,12 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
 
+Se você adicionar, remover ou atualizar uma dependência, gere de novo o `THIRD-PARTY-NOTICES.txt`. O instalador inclui esse arquivo, e a CI falha quando ele não bate com o `Cargo.lock`:
+
+```powershell
+python installer/third_party_notices.py
+```
+
 ## Diretrizes
 
 - Todo texto exibido ao usuário passa por `common::tr("português", "English")`, com as duas versões lado a lado.

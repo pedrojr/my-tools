@@ -117,7 +117,7 @@ O Windows 11 pode abrir a Ferramenta de Captura com o PrtScn. O prtscn intercept
 
 ## Compilar
 
-Precisa do Rust (rustup). Compila com o toolchain MSVC ou GNU (`x86_64-pc-windows-gnu`, que não exige o Visual Studio). Na raiz do repositório:
+Precisa do Rust 1.95 ou mais recente (rustup). Compila com o toolchain MSVC ou GNU (`x86_64-pc-windows-gnu`, que não exige o Visual Studio). Na raiz do repositório:
 
 ```powershell
 cargo build --release -p prtscn

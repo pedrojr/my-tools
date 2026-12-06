@@ -125,7 +125,7 @@ Windows 11 can open the Snipping Tool with PrtScn. prtscn catches the key first,
 
 ## Build
 
-You need Rust (rustup). It builds with the MSVC or the GNU toolchain (`x86_64-pc-windows-gnu`, which does not need Visual Studio). From the repository root:
+You need Rust 1.95 or newer (rustup). It builds with the MSVC or the GNU toolchain (`x86_64-pc-windows-gnu`, which does not need Visual Studio). From the repository root:
 
 ```powershell
 cargo build --release -p prtscn

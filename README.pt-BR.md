@@ -63,7 +63,7 @@ As opções ficam em `<app>.config.json`, ao lado de cada executável, por exemp
 
 ## Compilar
 
-Precisa de Windows e Rust (https://rustup.rs). Funciona com o toolchain MSVC ou GNU.
+Precisa de Windows e Rust 1.95 ou mais recente (https://rustup.rs). Funciona com o toolchain MSVC ou GNU.
 
 ```powershell
 git clone https://github.com/pedrojr/my-tools.git

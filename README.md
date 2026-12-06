@@ -63,7 +63,7 @@ Settings are saved in `<app>.config.json` next to each executable, for example `
 
 ## Build from source
 
-You need Windows and Rust (https://rustup.rs). Either the MSVC or the GNU toolchain works.
+You need Windows and Rust 1.95 or newer (https://rustup.rs). Either the MSVC or the GNU toolchain works.
 
 ```powershell
 git clone https://github.com/pedrojr/my-tools.git

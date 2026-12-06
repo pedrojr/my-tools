@@ -46,6 +46,10 @@ jobs:
           GMEET_OAUTH_CLIENT_SECRET: ${{ secrets.GMEET_OAUTH_CLIENT_SECRET }}
         run: cargo build --release --workspace --locked
 
+      - name: Check third-party notices
+        # The installer ships THIRD-PARTY-NOTICES.txt; it must match Cargo.lock.
+        run: python installer/third_party_notices.py --check
+
       - name: Read version
         id: version
         shell: pwsh

@@ -4,6 +4,7 @@ members = ["crates/common", "claude-use", "gmeet", "json", "prtscn", "qrcode", "
 
 [workspace.package]
 version = "1.2.0"
+rust-version = "1.95"
 authors = ["Pedro Júnior"]
 license = "MIT"
 repository = "https://github.com/pedrojr/my-tools"
