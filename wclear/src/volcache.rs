@@ -144,8 +144,9 @@ impl Task for HandlerTask {
 
     fn clean(&mut self, ctx: &mut Ctx) -> Outcome {
         let Some(handler) = self.handler.take() else { return Outcome::default() };
-        let progress = Some((ctx.base, ctx.total, ctx.line("")));
-        let callback = Callback::new(ctx.tx.clone(), ctx.idx, progress);
+        let progress =
+            Purging { base: ctx.base, weight: ctx.weight, total: ctx.total, used: self.used, label: ctx.line("") };
+        let callback = Callback::new(ctx.tx.clone(), ctx.idx, Some(progress));
         let shared = callback.freed.clone();
         let cb: IEmptyVolumeCacheCallBack = callback.into();
         let result = unsafe { handler.Purge(self.used, &cb) };
@@ -153,13 +154,35 @@ impl Task for HandlerTask {
         unsafe {
             let _ = handler.Deactivate();
         }
+        // Many handlers never report what they freed, and some return
+        // success while files in use stay. Measuring again tells what really went.
+        let left = self.measure(ctx);
+        let freed = match left {
+            Some(left) => self.used.saturating_sub(left),
+            None => reported.min(self.used),
+        };
         match result {
-            Ok(()) => Outcome { bytes: if reported > 0 { reported } else { self.used }, count: 0, failed: 0 },
+            Ok(()) => Outcome { bytes: freed, count: 0, failed: u64::from(left.is_some_and(|l| l > 0)), skipped: 0 },
             Err(e) => {
                 report(ctx, &e);
-                Outcome { bytes: reported, count: 0, failed: 1 }
+                Outcome { bytes: freed, count: 0, failed: 1, skipped: 0 }
             }
         }
+    }
+}
+
+impl HandlerTask {
+    /// Space the handler still reports, with a fresh instance.
+    fn measure(&mut self, ctx: &mut Ctx) -> Option<u64> {
+        self.start(ctx).ok()?;
+        let handler = self.handler.take()?;
+        let cb: IEmptyVolumeCacheCallBack = Callback::new(ctx.tx.clone(), ctx.idx, None).into();
+        let mut used = 0u64;
+        let ok = unsafe { handler.GetSpaceUsed(&mut used, &cb) }.is_ok();
+        unsafe {
+            let _ = handler.Deactivate();
+        }
+        ok.then_some(used)
     }
 }
 
@@ -173,19 +196,29 @@ impl Drop for HandlerTask {
     }
 }
 
+/// Where a purge sits in the whole clean, in [`crate::task::weight`] units.
+struct Purging {
+    base: u64,
+    weight: u64,
+    total: u64,
+    /// Bytes the handler said it would free.
+    used: u64,
+    label: String,
+}
+
 /// Receives progress from a handler.
 #[implement(IEmptyVolumeCacheCallBack)]
 struct Callback {
     tx: Sender<Event>,
     idx: usize,
-    /// While cleaning: bytes done before this item, total and label.
-    purge: Option<(u64, u64, String)>,
+    /// Set while cleaning.
+    purge: Option<Purging>,
     freed: std::sync::Arc<Mutex<u64>>,
     last: Mutex<Instant>,
 }
 
 impl Callback {
-    fn new(tx: Sender<Event>, idx: usize, purge: Option<(u64, u64, String)>) -> Self {
+    fn new(tx: Sender<Event>, idx: usize, purge: Option<Purging>) -> Self {
         Callback { tx, idx, purge, freed: Default::default(), last: Mutex::new(Instant::now()) }
     }
 
@@ -207,13 +240,17 @@ impl IEmptyVolumeCacheCallBack_Impl for Callback_Impl {
         Ok(())
     }
 
-    fn PurgeProgress(&self, freed: u64, _to_free: u64, _flags: u32, _status: &PCWSTR) -> windows::core::Result<()> {
+    fn PurgeProgress(&self, freed: u64, to_free: u64, _flags: u32, _status: &PCWSTR) -> windows::core::Result<()> {
         *self.freed.lock().unwrap_or_else(|e| e.into_inner()) = freed;
-        if let Some((base, total, label)) = &self.purge
+        if let Some(p) = &self.purge
+            && p.total > 0
             && self.due()
         {
-            let fraction = if *total == 0 { 0.0 } else { ((base + freed) as f32 / *total as f32).min(1.0) };
-            let _ = self.tx.send(Event::Progress { fraction, label: label.clone() });
+            // Share of this handler done, from its own numbers.
+            let whole = (freed + to_free).max(p.used).max(1);
+            let done = (p.weight as f64 * (freed as f64 / whole as f64)) as u64;
+            let fraction = ((p.base + done.min(p.weight)) as f64 / p.total as f64).min(1.0) as f32;
+            let _ = self.tx.send(Event::Progress { fraction, label: p.label.clone() });
         }
         Ok(())
     }

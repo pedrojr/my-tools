@@ -24,6 +24,9 @@ pub struct Config {
     pub selection: BTreeMap<String, bool>,
     /// Last window size and position.
     pub window: Option<WindowState>,
+    /// How long each item took in the last scan, in ms, by item id. It lets
+    /// the progress bar move at the pace of the real work.
+    pub timings: BTreeMap<String, u64>,
 }
 
 impl Default for Config {
@@ -34,6 +37,7 @@ impl Default for Config {
             session_days: SESSION_DAYS,
             selection: BTreeMap::new(),
             window: None,
+            timings: BTreeMap::new(),
         }
     }
 }

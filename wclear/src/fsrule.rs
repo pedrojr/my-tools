@@ -117,6 +117,7 @@ pub enum Target {
     Dir {
         path: PathBuf,
         size: u64,
+        files: u64,
         newest: Option<SystemTime>,
         keep_if: Vec<String>,
     },
@@ -134,6 +135,14 @@ impl Target {
             Target::File { path, .. } | Target::Dir { path, .. } => path,
         }
     }
+
+    /// Files this target stands for, for the progress bar.
+    pub fn files(&self) -> u64 {
+        match self {
+            Target::File { .. } => 1,
+            Target::Dir { files, .. } => (*files).max(1),
+        }
+    }
 }
 
 /// What a scan found.
@@ -144,6 +153,8 @@ pub struct Found {
     pub prune: Vec<PathBuf>,
     pub bytes: u64,
     pub files: u64,
+    /// When the scan started. Anything written after it is left alone.
+    pub since: Option<SystemTime>,
 }
 
 /// What a clean did.
@@ -153,13 +164,15 @@ pub struct Cleaned {
     pub files: u64,
     /// Items that could not be removed (in use, no permission).
     pub failed: u64,
+    /// Items left alone because they changed after the scan.
+    pub skipped: u64,
 }
 
 /// Walks the specs. `seen` holds every path already taken by another item,
 /// so the same file is never counted twice. `tick` gets the running totals.
 pub fn scan(specs: &[Spec], seen: &mut HashSet<String>, tick: &mut dyn FnMut(u64, u64, &Path)) -> Found {
     let now = SystemTime::now();
-    let mut found = Found::default();
+    let mut found = Found { since: Some(now), ..Found::default() };
     let mut last = Instant::now();
     for spec in specs {
         match spec {
@@ -195,6 +208,7 @@ pub fn scan(specs: &[Spec], seen: &mut HashSet<String>, tick: &mut dyn FnMut(u64
                         found.targets.push(Target::Dir {
                             path: dir.path.clone(),
                             size: stats.bytes,
+                            files: stats.files,
                             newest: stats.newest,
                             keep_if: keep_if.clone(),
                         });
@@ -244,50 +258,127 @@ fn walk_files(
     }
 }
 
-/// Removes what a scan found. `tick` gets the bytes freed so far.
-pub fn clean(found: &Found, tick: &mut dyn FnMut(u64, &Path)) -> Cleaned {
+/// Removes what a scan found. `tick` gets the bytes freed and the files
+/// handled so far (removed, failed or skipped), for the progress bar.
+pub fn clean(found: &Found, tick: &mut dyn FnMut(u64, u64, &Path)) -> Cleaned {
     let mut done = Cleaned::default();
+    let mut handled = 0u64;
     let mut last = Instant::now();
     for target in &found.targets {
-        // Changed since the scan (or already gone): left alone, not counted.
-        if changed(target) {
-            continue;
-        }
-        let ok = match target {
-            Target::File { path, .. } => remove_file(path),
-            Target::Dir { path, .. } => remove_dir(path),
-        };
-        if ok {
-            done.bytes += target.size();
-            done.files += 1;
-        } else {
-            done.failed += 1;
+        handled += target.files();
+        match state(target, found.since) {
+            State::Gone => {}
+            State::Changed => done.skipped += 1,
+            State::Same => {
+                let (ok, freed) = match target {
+                    Target::File { path, size, .. } => {
+                        let ok = remove_file(path);
+                        (ok, if ok { *size } else { 0 })
+                    }
+                    Target::Dir { path, size, .. } => remove_dir(path, *size),
+                };
+                done.bytes += freed;
+                if ok {
+                    done.files += target.files();
+                } else {
+                    done.failed += 1;
+                }
+            }
         }
         if last.elapsed() > Duration::from_millis(80) {
             last = Instant::now();
-            tick(done.bytes, target.path());
+            tick(done.bytes, handled, target.path());
         }
     }
     for root in &found.prune {
         prune_empty(root);
     }
-    tick(done.bytes, Path::new(""));
+    tick(done.bytes, handled, Path::new(""));
     done
 }
 
-/// True when `target` is not the same as at scan time.
-fn changed(target: &Target) -> bool {
+/// Takes out of `found` what this user may not delete, so the list never
+/// shows space that a clean without administrator rights cannot free.
+/// Only targets under Windows, ProgramData and Program Files are probed:
+/// what lives in the user's profile is the user's. Returns how many went.
+pub fn drop_denied(found: &mut Found) -> u64 {
+    let roots: Vec<String> = ["SystemRoot", "ProgramData", "ProgramFiles", "ProgramFiles(x86)"]
+        .iter()
+        .filter_map(|n| std::env::var(n).ok())
+        .map(|v| format!("{}\\", v.to_lowercase().trim_end_matches('\\')))
+        .collect();
+    let before = found.targets.len();
+    found.targets.retain(|t| {
+        let k = key(t.path());
+        !(roots.iter().any(|r| k.starts_with(r)) && denied(t.path()))
+    });
+    found.bytes = found.targets.iter().map(Target::size).sum();
+    found.files = found.targets.iter().map(Target::files).sum();
+    (before - found.targets.len()) as u64
+}
+
+/// True when opening `path` for deletion is refused for lack of rights. A
+/// file in use is not "denied": it may be free by the time of the clean.
+#[cfg(windows)]
+fn denied(path: &Path) -> bool {
+    use std::os::windows::fs::OpenOptionsExt;
+    const DELETE: u32 = 0x0001_0000;
+    const SHARE_ALL: u32 = 0x7;
+    const OPEN_REPARSE_POINT: u32 = 0x0020_0000;
+    const BACKUP_SEMANTICS: u32 = 0x0200_0000; // needed to open a folder
+    const ERROR_ACCESS_DENIED: i32 = 5;
+    match std::fs::OpenOptions::new()
+        .access_mode(DELETE)
+        .share_mode(SHARE_ALL)
+        .custom_flags(OPEN_REPARSE_POINT | BACKUP_SEMANTICS)
+        .open(path)
+    {
+        Ok(_) => false,
+        Err(e) => e.raw_os_error() == Some(ERROR_ACCESS_DENIED),
+    }
+}
+
+#[cfg(not(windows))]
+fn denied(_: &Path) -> bool {
+    false
+}
+
+enum State {
+    /// As the scan saw it: can go.
+    Same,
+    /// Written after the scan started (a session opened again, a cache
+    /// entry rewritten): left alone.
+    Changed,
+    /// Already gone, removed by someone else.
+    Gone,
+}
+
+/// Compares `target` with what the scan saw. Times are compared with the
+/// scan's start, not with the scan's own reading: the date Windows keeps in
+/// the folder listing can lag behind the file's real one, and an exact
+/// comparison would skip files nobody touched.
+fn state(target: &Target, since: Option<SystemTime>) -> State {
+    let newer = |t: Option<SystemTime>, seen: Option<SystemTime>| match (t, since) {
+        (Some(t), Some(since)) => t > since && Some(t) != seen,
+        _ => t != seen,
+    };
     match target {
-        Target::File { path, modified, .. } => {
-            let now = std::fs::symlink_metadata(path).ok().and_then(|m| m.modified().ok());
-            now.is_none() || now != *modified
-        }
+        Target::File { path, modified, .. } => match std::fs::symlink_metadata(path) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => State::Gone,
+            Err(_) => State::Same, // unreadable now; the delete will tell
+            Ok(m) if m.file_type().is_symlink() || is_reparse(&m) => State::Changed,
+            Ok(m) if newer(m.modified().ok(), *modified) => State::Changed,
+            Ok(_) => State::Same,
+        },
         Target::Dir { path, newest, keep_if, .. } => {
+            if !path.exists() && !is_link(path) {
+                return State::Gone;
+            }
             if is_link(path) || !path.is_dir() {
-                return true;
+                return State::Changed;
             }
             let stats = tree_stats(path, keep_if);
-            stats.locked || stats.newest != *newest
+            if stats.locked || newer(stats.newest, *newest) { State::Changed } else { State::Same }
         }
     }
 }
@@ -315,11 +406,12 @@ fn remove_file(path: &Path) -> bool {
     }
 }
 
-/// Removes a folder tree. Files that fail (in use) stay, together with the
-/// folders that hold them.
-fn remove_dir(path: &Path) -> bool {
-    if std::fs::remove_dir_all(path).is_ok() {
-        return true;
+/// Removes a folder tree of `size` bytes. Files that fail (in use) stay,
+/// together with the folders that hold them. Returns whether the whole
+/// folder went, and the bytes actually freed.
+fn remove_dir(path: &Path, size: u64) -> (bool, u64) {
+    if std::fs::remove_dir_all(path).is_ok() || !path.exists() {
+        return (true, size);
     }
     // Second pass, file by file, so whatever can go does go.
     let mut stack = vec![path.to_path_buf()];
@@ -334,7 +426,11 @@ fn remove_dir(path: &Path) -> bool {
     }
     prune_empty(path);
     let _ = std::fs::remove_dir(path);
-    !path.exists()
+    if !path.exists() {
+        return (true, size);
+    }
+    let left = tree_stats(path, &[]).bytes;
+    (false, size.saturating_sub(left))
 }
 
 /// Removes empty folders below `root` (not `root` itself), bottom-up.
@@ -596,8 +692,8 @@ mod tests {
         assert_eq!(found.bytes, 8);
         assert_eq!(found.files, 2);
 
-        let done = clean(&found, &mut |_, _| {});
-        assert_eq!(done, Cleaned { bytes: 8, files: 2, failed: 0 });
+        let done = clean(&found, &mut |_, _, _| {});
+        assert_eq!(done, Cleaned { bytes: 8, files: 2, failed: 0, skipped: 0 });
         assert!(root.join("new.tmp").exists());
         assert!(!root.join("sub").exists(), "empty subfolder is pruned");
         assert!(root.exists(), "the root itself stays");
@@ -641,7 +737,7 @@ mod tests {
         let found = scan(&[spec], &mut HashSet::new(), &mut |_, _, _| {});
         let paths: Vec<_> = found.targets.iter().map(|t| (t.path().to_path_buf(), t.size())).collect();
         assert_eq!(paths, vec![(old.clone(), 4)]);
-        clean(&found, &mut |_, _| {});
+        clean(&found, &mut |_, _, _| {});
         assert!(!old.exists() && locked.exists() && recent.exists() && memory.exists());
         let _ = std::fs::remove_dir_all(&root);
     }
@@ -665,9 +761,54 @@ mod tests {
         // Both are used again before the clean.
         std::fs::write(root.join("old.log"), b"123").unwrap();
         std::fs::write(session.join("data.json"), b"12345").unwrap();
-        let done = clean(&found, &mut |_, _| {});
-        assert_eq!(done, Cleaned::default());
+        let done = clean(&found, &mut |_, _, _| {});
+        assert_eq!(done, Cleaned { skipped: 2, ..Cleaned::default() });
         assert!(root.join("old.log").exists() && session.join("data.json").exists());
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn files_removed_by_someone_else_are_not_failures() {
+        let root = temp("gone");
+        std::fs::write(root.join("a.tmp"), b"abc").unwrap();
+        let found = scan(&[Spec::tree(&root)], &mut HashSet::new(), &mut |_, _, _| {});
+        std::fs::remove_file(root.join("a.tmp")).unwrap();
+        let mut last = (0, 0);
+        let done = clean(&found, &mut |bytes, files, _| last = (bytes, files));
+        assert_eq!(done, Cleaned::default());
+        assert_eq!(last, (0, 1), "the progress still counts the file as handled");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn read_only_files_go_too() {
+        let root = temp("readonly");
+        let f = root.join("ro.tmp");
+        std::fs::write(&f, b"abcd").unwrap();
+        let mut perms = std::fs::metadata(&f).unwrap().permissions();
+        perms.set_readonly(true);
+        std::fs::set_permissions(&f, perms).unwrap();
+        let found = scan(&[Spec::tree(&root)], &mut HashSet::new(), &mut |_, _, _| {});
+        let done = clean(&found, &mut |_, _, _| {});
+        assert_eq!(done, Cleaned { bytes: 4, files: 1, failed: 0, skipped: 0 });
+        assert!(!f.exists());
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_file_in_use_is_a_failure_and_the_rest_goes() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let root = temp("inuse");
+        let busy = root.join("busy.tmp");
+        std::fs::write(&busy, b"12345").unwrap();
+        std::fs::write(root.join("free.tmp"), b"12").unwrap();
+        let found = scan(&[Spec::tree(&root)], &mut HashSet::new(), &mut |_, _, _| {});
+        // No FILE_SHARE_DELETE: the delete fails while this handle is open.
+        let handle = std::fs::OpenOptions::new().read(true).share_mode(1).open(&busy).unwrap();
+        let done = clean(&found, &mut |_, _, _| {});
+        drop(handle);
+        assert_eq!(done, Cleaned { bytes: 2, files: 1, failed: 1, skipped: 0 });
         let _ = std::fs::remove_dir_all(&root);
     }
 

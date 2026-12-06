@@ -1,5 +1,5 @@
 use std::sync::mpsc::{Receiver, Sender};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use eframe::egui::{
     self, Align, Color32, CornerRadius, Frame, Layout, Margin, ProgressBar, RichText, ScrollArea, Ui, Vec2,
@@ -25,8 +25,9 @@ struct Row {
     count: u64,
     note: Option<String>,
     checked: bool,
-    /// Bytes freed, entries removed and failures, after the clean.
-    cleaned: Option<(u64, u64, u64)>,
+    /// Bytes freed, entries removed, failures and items skipped because
+    /// they changed since the scan, after the clean.
+    cleaned: Option<(u64, u64, u64, u64)>,
 }
 
 impl Row {
@@ -40,7 +41,7 @@ impl Row {
     }
 
     fn weight(&self) -> u64 {
-        self.bytes + self.count * 4096 + 1
+        crate::task::weight(self.bytes, self.count)
     }
 }
 
@@ -52,6 +53,9 @@ pub struct WclearApp {
     current: usize,
     phase: Phase,
     fraction: f32,
+    /// The item being scanned: where it starts on the bar, its share, when
+    /// it started and how long it should take (ms).
+    pace: Option<(f32, f32, Instant, u64)>,
     line: String,
     freed: u64,
     cfg: Config,
@@ -72,6 +76,7 @@ impl WclearApp {
             current: 0,
             phase: Phase::Scanning,
             fraction: 0.0,
+            pace: None,
             line: String::new(),
             freed: 0,
             cfg,
@@ -102,10 +107,11 @@ impl WclearApp {
         self.current = 0;
         self.freed = 0;
         self.fraction = 0.0;
+        self.pace = None;
         self.days_changed = false;
         self.line = tr("Preparando a análise…", "Preparing the scan…").into();
         self.phase = Phase::Scanning;
-        let _ = self.cmd.send(Command::Scan { session_days: self.cfg.session_days });
+        let _ = self.cmd.send(Command::Scan { session_days: self.cfg.session_days, timings: self.cfg.timings.clone() });
     }
 
     fn start_clean(&mut self) {
@@ -120,6 +126,7 @@ impl WclearApp {
             return;
         }
         self.fraction = 0.0;
+        self.pace = None;
         self.phase = Phase::Cleaning;
         let _ = self.cmd.send(Command::Clean { items });
     }
@@ -165,13 +172,23 @@ impl WclearApp {
                         r.note = Some(text);
                     }
                 }
+                Event::Pace { span, ms } => self.pace = Some((self.fraction, span, Instant::now(), ms)),
+                Event::Timed { idx, ms } => {
+                    if let Some(r) = self.rows.get(idx) {
+                        self.cfg.timings.insert(r.info.id.clone(), ms);
+                    }
+                }
                 Event::ScanDone => {
                     self.current = self.rows.len();
+                    self.pace = None;
                     self.phase = Phase::Ready;
+                    // Items that are gone from this machine are forgotten.
+                    let ids: std::collections::HashSet<&str> = self.rows.iter().map(|r| r.info.id.as_str()).collect();
+                    self.cfg.timings.retain(|id, _| ids.contains(id.as_str()));
                 }
-                Event::Cleaned { idx, bytes, count, failed } => {
+                Event::Cleaned { idx, bytes, count, failed, skipped } => {
                     if let Some(r) = self.rows.get_mut(idx) {
-                        r.cleaned = Some((bytes, count, failed));
+                        r.cleaned = Some((bytes, count, failed, skipped));
                     }
                 }
                 Event::CleanDone { bytes } => {
@@ -193,22 +210,46 @@ impl WclearApp {
         })
     }
 
+    /// What the bar shows: while an item is scanned, it moves through that
+    /// item's share at the pace of the last scan, and waits at 95% of it.
+    fn shown_fraction(&self) -> f32 {
+        let paced = match self.pace {
+            Some((base, span, start, ms)) if self.phase == Phase::Scanning => {
+                base + span * (start.elapsed().as_millis() as f32 / ms.max(1) as f32).min(0.95)
+            }
+            _ => 0.0,
+        };
+        self.fraction.max(paced).clamp(0.0, 1.0)
+    }
+
     fn busy(&self) -> bool {
         matches!(self.phase, Phase::Scanning | Phase::Cleaning)
     }
 
-    /// `true` when every item that can be selected is selected.
-    fn all_checked(&self) -> bool {
-        let mut rows = self.rows.iter().filter(|r| r.toggleable()).peekable();
-        rows.peek().is_some() && rows.all(|r| r.checked)
+    /// How many of the items `pick` accepts can be selected, and how many of
+    /// those are.
+    fn checked_of(&self, pick: impl Fn(&Row) -> bool) -> (usize, usize) {
+        self.rows
+            .iter()
+            .filter(|r| r.toggleable() && pick(r))
+            .fold((0, 0), |(n, on), r| (n + 1, on + r.checked as usize))
     }
 
-    /// Selects or clears every item that can be selected, and remembers it.
-    fn set_all(&mut self, on: bool) {
-        for r in self.rows.iter_mut().filter(|r| r.toggleable()) {
+    /// Selects or clears every item `pick` accepts that can be selected, and remembers it.
+    fn set_checked(&mut self, on: bool, pick: impl Fn(&Row) -> bool) {
+        for r in self.rows.iter_mut().filter(|r| r.toggleable() && pick(r)) {
             r.checked = on;
             self.cfg.selection.insert(r.info.id.clone(), on);
         }
+    }
+
+    /// A checkbox that selects or clears a set of items. It shows a dash when
+    /// only some of them are selected. Returns the new state when clicked.
+    fn mass_checkbox(ui: &mut Ui, (n, on): (usize, usize), enabled: bool, text: RichText) -> Option<bool> {
+        let mut all = n > 0 && on == n;
+        let resp =
+            ui.add_enabled(enabled && n > 0, egui::Checkbox::new(&mut all, text).indeterminate(on > 0 && on < n));
+        resp.clicked().then_some(on < n)
     }
 
     // ---------- Layout ----------
@@ -316,40 +357,20 @@ impl WclearApp {
                     self.start_scan();
                 }
 
-                ui.separator();
-                // Select or clear every item with something to clean, right after the progress bar.
-                let all = self.all_checked();
-                let (glyph, hint) = if all {
-                    ("☐", tr("Desmarcar todos", "Clear all"))
-                } else {
-                    ("☑", tr("Marcar todos", "Select all"))
-                };
-                let can_toggle = self.phase == Phase::Ready && self.rows.iter().any(Row::toggleable);
-                if ui
-                    .add_enabled(can_toggle, egui::Button::new(icon(glyph)))
-                    .on_hover_text(hint)
-                    .on_disabled_hover_text(tr(
-                        "Marcar/desmarcar todos: disponível quando a análise terminar",
-                        "Select/clear all: available when the scan finishes",
-                    ))
-                    .clicked()
-                {
-                    self.set_all(!all);
-                }
-
                 ui.add_space(8.0);
                 // What is left of the row: progress bar over the status line.
                 let width = ui.available_width().max(60.0);
                 ui.allocate_ui_with_layout(Vec2::new(width, 0.0), Layout::top_down(Align::Min), |ui| {
                     ui.spacing_mut().item_spacing.y = 4.0;
-                    let bar = ProgressBar::new(self.fraction.clamp(0.0, 1.0))
+                    let fraction = self.shown_fraction();
+                    let bar = ProgressBar::new(fraction)
                         .desired_width(width)
                         .desired_height(6.0)
                         .fill(accent(self.dark))
                         .animate(busy);
                     ui.add(bar);
                     let line = if busy {
-                        format!("{:.0}%  ·  {}", self.fraction.clamp(0.0, 1.0) * 100.0, self.line)
+                        format!("{:.0}%  ·  {}", fraction * 100.0, self.line)
                     } else {
                         self.line.clone()
                     };
@@ -386,6 +407,19 @@ impl WclearApp {
         let dark = self.dark;
         let busy = self.busy();
         let current = self.current;
+        let ready = self.phase == Phase::Ready;
+        let mut toggle: Option<(bool, Option<Group>)> = None;
+        // Select or clear everything, above the list.
+        let counts = self.checked_of(|_| true);
+        if counts.0 > 0 || ready {
+            ui.horizontal(|ui| {
+                let text = RichText::new(tr("Marcar todos", "Select all")).strong();
+                if let Some(on) = Self::mass_checkbox(ui, counts, ready, text) {
+                    toggle = Some((on, None));
+                }
+                ui.weak(format!("{} / {} {}", counts.1, counts.0, tr("selecionados", "selected")));
+            });
+        }
         ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
             let mut empty = true;
             for group in groups {
@@ -401,8 +435,17 @@ impl WclearApp {
                 empty = false;
                 let subtotal: u64 = visible.iter().map(|&i| &self.rows[i]).filter(|r| r.checked).map(|r| r.bytes).sum();
                 ui.add_space(6.0);
+                let in_group = self.checked_of(|r| r.info.group == group);
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new(group.label()).strong().size(15.0).color(accent(dark)));
+                    let title = RichText::new(group.label()).strong().size(15.0).color(accent(dark));
+                    if in_group.0 > 0 {
+                        // The group title also selects or clears its whole group.
+                        if let Some(on) = Self::mass_checkbox(ui, in_group, ready, title) {
+                            toggle = Some((on, Some(group)));
+                        }
+                    } else {
+                        ui.label(title);
+                    }
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if subtotal > 0 {
                             ui.label(RichText::new(human_size(subtotal)).strong());
@@ -427,6 +470,9 @@ impl WclearApp {
                 });
             }
         });
+        if let Some((on, group)) = toggle {
+            self.set_checked(on, |r| group.is_none_or(|g| r.info.group == g));
+        }
     }
 
     fn config(&self) -> Config {
@@ -457,15 +503,31 @@ fn row_ui(ui: &mut Ui, row: &mut Row, dark: bool, busy: bool, scanning: bool, pe
                 Unit::Bytes => human_size(row.bytes),
                 Unit::Entries => format!("{} {}", row.count, tr("entradas", "entries")),
             };
-            if let Some((bytes, count, failed)) = row.cleaned {
+            if let Some((bytes, count, failed, skipped)) = row.cleaned {
                 let mut text = match row.info.unit {
                     Unit::Bytes => format!("✔ {} {}", human_size(bytes), tr("liberados", "freed")),
                     Unit::Entries => format!("✔ {count} {}", tr("removidas", "removed")),
                 };
+                let mut why = Vec::new();
                 if failed > 0 {
                     text.push_str(&format!("  ·  {failed} {}", tr("em uso ou bloqueados", "in use or locked")));
+                    why.push(tr(
+                        "Em uso ou bloqueados: um programa aberto estava usando esses arquivos, ou eles precisam de administrador. Feche o programa e analise de novo.",
+                        "In use or locked: an open program was using these files, or they need administrator rights. Close the program and scan again.",
+                    ));
                 }
-                ui.colored_label(accent(dark), text);
+                if skipped > 0 {
+                    text.push_str(&format!("  ·  {skipped} {}", tr("alterados após a análise", "changed after the scan")));
+                    why.push(tr(
+                        "Alterados após a análise: foram usados de novo depois da análise e ficaram por segurança.",
+                        "Changed after the scan: they were used again after the scan and were kept to be safe.",
+                    ));
+                }
+                let label = ui.colored_label(if failed + skipped > 0 { warn(dark) } else { accent(dark) }, text);
+                if !why.is_empty() {
+                    label.on_hover_text(why.join("
+"));
+                }
             } else if pending {
                 ui.weak(tr("aguardando", "waiting"));
             } else if scanning {
@@ -492,6 +554,10 @@ fn entries_suffix(entries: u64) -> String {
 
 fn accent(dark: bool) -> Color32 {
     if dark { Color32::from_rgb(64, 196, 178) } else { Color32::from_rgb(16, 132, 120) }
+}
+
+fn warn(dark: bool) -> Color32 {
+    if dark { Color32::from_rgb(230, 170, 60) } else { Color32::from_rgb(170, 100, 0) }
 }
 
 fn danger(dark: bool) -> Color32 {

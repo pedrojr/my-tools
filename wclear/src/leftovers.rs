@@ -108,7 +108,7 @@ impl Task for EmptyDirs {
                 if old && has_no_files(&path) && ctx.seen.insert(path.to_string_lossy().to_lowercase()) {
                     ctx.status(&short(&path), false);
                     found.files += 1;
-                    found.targets.push(Target::Dir { path, size: 0, newest: None, keep_if: vec![] });
+                    found.targets.push(Target::Dir { path, size: 0, files: 0, newest: None, keep_if: vec![] });
                 }
             }
         }
@@ -124,8 +124,8 @@ impl Task for EmptyDirs {
 
     fn clean(&mut self, ctx: &mut Ctx) -> Outcome {
         let mut done = Outcome::default();
-        for t in &self.found.targets {
-            ctx.status(&short(t.path()), true);
+        for (i, t) in self.found.targets.iter().enumerate() {
+            ctx.freed(i as u64, &short(t.path()));
             // Removes only empty folders: never a file, even one created since the scan.
             fsrule::prune_empty(t.path());
             if std::fs::remove_dir(t.path()).is_ok() {
@@ -202,7 +202,7 @@ impl Task for Shortcuts {
     }
 
     fn scan(&mut self, ctx: &mut Ctx) {
-        let mut found = Found::default();
+        let mut found = Found { since: Some(std::time::SystemTime::now()), ..Found::default() };
         let link: Option<IShellLinkW> = unsafe { CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER).ok() };
         let Some(link) = link else {
             ctx.found(0, 0);
@@ -242,8 +242,8 @@ impl Task for Shortcuts {
     }
 
     fn clean(&mut self, ctx: &mut Ctx) -> Outcome {
-        let done = fsrule::clean(&self.found, &mut |_, path| ctx.status(&short(path), false));
-        Outcome { bytes: 0, count: done.files, failed: done.failed }
+        let done = fsrule::clean(&self.found, &mut |_, files, path| ctx.freed(files, &short(path)));
+        Outcome { bytes: 0, count: done.files, failed: done.failed, skipped: done.skipped }
     }
 }
 

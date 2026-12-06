@@ -8,9 +8,16 @@ Libera espaço em disco no Windows. Roda os mesmos módulos da Limpeza de Disco 
 
 ## Como usar
 
-Ao abrir, o wclear analisa o computador. A barra fina no topo, à esquerda, mostra o progresso e, logo abaixo, o percentual e o item que está sendo analisado. A lista embaixo mostra cada item com o espaço que ele vai liberar, atualizado durante a análise. Itens sem nada para limpar saem da lista assim que são analisados.
+Ao abrir, o wclear analisa o computador. A barra fina no topo, à esquerda, mostra o progresso e, logo abaixo, o percentual, a contagem de itens (por exemplo 12/40) e o item que está sendo analisado. A barra anda no ritmo que cada item levou na análise anterior, então um item lento ocupa uma parte maior dela. Na primeira vez o wclear ainda não conhece esses tempos e usa uma estimativa. A lista embaixo mostra cada item com o espaço que ele vai liberar, atualizado durante a análise. Itens sem nada para limpar saem da lista assim que são analisados.
 
-Os botões da barra superior mostram só ícones; passe o mouse sobre um para ver o que ele faz. O primeiro botão depois da barra de progresso marca ou desmarca todos os itens de uma vez (☑ marca todos, ☐ desmarca todos). O botão de excluir (🗑) só fica ativo quando a análise termina. Ele apaga os itens marcados e usa a mesma barra e o mesmo texto para mostrar o andamento. No fim, cada item mostra quanto liberou. Arquivos em uso são pulados e contados como "em uso ou bloqueados".
+A caixa "Marcar todos", acima da lista, marca ou desmarca todos os itens de uma vez e mostra quantos estão marcados. O título de cada grupo também é uma caixa, que vale só para aquele grupo. Um traço indica que só parte dos itens está marcada.
+
+Itens que precisam de administrador, como `C:\Windows\Temp` ou os logs do Windows, mostram "Precisa de administrador" no lugar do tamanho. Assim a lista só promete o espaço que o wclear consegue liberar de fato.
+
+Os botões da barra superior mostram só ícones; passe o mouse sobre um para ver o que ele faz. O botão de excluir (🗑) só fica ativo quando a análise termina. Ele apaga os itens marcados e usa a mesma barra e o mesmo texto para mostrar o andamento. Durante a exclusão, a barra conta os arquivos processados, não os bytes, porque apagar um arquivo pequeno leva quase o mesmo tempo que apagar um grande. No fim, cada item mostra quanto liberou de verdade. Nos itens da Limpeza de Disco do Windows, o wclear mede de novo depois de limpar, porque alguns dizem que terminaram e deixam arquivos para trás. Dois casos podem deixar algo para trás, e os dois aparecem em laranja, com a explicação ao passar o mouse:
+
+- "em uso ou bloqueados": um programa aberto estava usando os arquivos. Feche o programa e analise de novo.
+- "alterados após a análise": o arquivo foi gravado de novo depois da análise, e o wclear o manteve por segurança.
 
 Também na barra superior:
 
@@ -55,6 +62,7 @@ As opções ficam em `wclear.config.json`, na mesma pasta do executável, e são
 | `dark` | `null` | Tema escuro. `null` segue o sistema. |
 | `session_days` | `15` | Sessões de IA sem uso há mais dias que isso são apagadas (1 a 365). |
 | `selection` | `{}` | Caixas que você mudou, pelo id do item. Itens fora da lista usam o padrão. |
+| `timings` | `{}` | Quanto cada item levou na última análise, em milissegundos. A barra de progresso usa esse valor. |
 | `window` | `null` | Última posição e tamanho da janela, e se estava maximizada. Se esse lugar não estiver mais em nenhum monitor, a janela abre centralizada. |
 
 Se a pasta não aceitar escrita, o arquivo vai para `%APPDATA%\my-tools\wclear\wclear.config.json`.

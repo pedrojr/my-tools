@@ -8,9 +8,16 @@ Frees disk space on Windows. It runs the same handlers as Windows Disk Cleanup (
 
 ## How to use
 
-wclear scans the computer when it opens. The thin bar at the top left shows the progress, with the percentage and the item being scanned right below it. The list underneath shows each item and the space it will free, updated during the scan. Items with nothing to clean leave the list as soon as they are scanned.
+wclear scans the computer when it opens. The thin bar at the top left shows the progress, with the percentage, the item count (for example 12/40) and the item being scanned right below it. The bar moves at the pace each item took in the previous scan, so a slow item takes a bigger share of it. On the first run wclear does not know these times yet and guesses them. The list underneath shows each item and the space it will free, updated during the scan. Items with nothing to clean leave the list as soon as they are scanned.
 
-The toolbar buttons show only icons; hover over one to see what it does. The first button after the progress bar checks or unchecks every item at once (☑ selects all, ☐ clears all). The delete button (🗑) is enabled only when the scan finishes. It removes the checked items and uses the same bar and line to show its progress. At the end, each item shows how much it freed. Files in use are skipped and counted as "in use or locked".
+The "Select all" checkbox above the list checks or unchecks every item at once, and shows how many are selected. Each group title is a checkbox too, for that group only. A dash means only some items are checked.
+
+Items that need administrator rights, such as `C:\Windows\Temp` or the Windows logs, show "Needs administrator rights" instead of a size, so the list only promises space wclear can actually free.
+
+The toolbar buttons show only icons; hover over one to see what it does. The delete button (🗑) is enabled only when the scan finishes. It removes the checked items and uses the same bar and line to show its progress. While deleting, the bar counts the files handled, not the bytes, because removing a small file takes about as long as removing a big one. At the end, each item shows how much it really freed. For the Windows Disk Cleanup items, wclear measures again after cleaning, since some of them report success while leaving files behind. Two cases can leave something behind, and both show in orange with an explanation on hover:
+
+- "in use or locked": an open program was using the files. Close it and scan again.
+- "changed after the scan": the file was written again after the scan, so wclear kept it to be safe.
 
 Also in the toolbar:
 
@@ -56,6 +63,7 @@ Settings are saved in `wclear.config.json`, in the same folder as the executable
 | `session_days` | `15` | AI sessions unused for more days than this are removed (1 to 365). |
 | `selection` | `{}` | Checkboxes you changed, by item id. Items not listed use their default. |
 | `window` | `null` | Last window position and size, and whether it was maximized. If that spot is no longer on any monitor, the window opens centered. |
+| `timings` | `{}` | How long each item took in the last scan, in milliseconds. The progress bar uses it. |
 
 If the folder is read-only, the file goes to `%APPDATA%\my-tools\wclear\wclear.config.json`.
 

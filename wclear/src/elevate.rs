@@ -9,6 +9,12 @@ use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 use windows::core::{HSTRING, w};
 
+/// [`is_elevated`], asked once per run.
+pub fn is_elevated_cached() -> bool {
+    static ELEVATED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ELEVATED.get_or_init(is_elevated)
+}
+
 pub fn is_elevated() -> bool {
     unsafe {
         let mut token = HANDLE::default();

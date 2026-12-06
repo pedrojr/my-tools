@@ -97,6 +97,19 @@ pub enum Event {
         bytes: u64,
         count: u64,
         failed: u64,
+        /// Left alone because they changed since the scan.
+        skipped: u64,
+    },
+    /// An item's scan starts: it takes `span` of the bar and is expected to
+    /// last `ms`. The window moves the bar through it as time passes.
+    Pace {
+        span: f32,
+        ms: u64,
+    },
+    /// How long an item took to scan, so the next scan's bar can weigh it.
+    Timed {
+        idx: usize,
+        ms: u64,
     },
     CleanDone {
         bytes: u64,
@@ -109,8 +122,10 @@ pub struct Ctx {
     pub tx: Sender<Event>,
     /// Paths taken by earlier items, so nothing is counted twice.
     pub seen: HashSet<String>,
-    /// For progress while cleaning: bytes done before this item and the total.
+    /// For progress while cleaning, in [`weight`] units: work done before
+    /// this item, this item's own weight and the total.
     pub base: u64,
+    pub weight: u64,
     pub total: u64,
     /// Line under the progress bar: `prefix` + `label` + the current file.
     pub prefix: String,
@@ -125,6 +140,7 @@ impl Ctx {
             tx,
             seen: HashSet::new(),
             base: 0,
+            weight: 0,
             total: 0,
             prefix: String::new(),
             label: String::new(),
@@ -157,15 +173,23 @@ impl Ctx {
         let _ = self.tx.send(Event::Progress { fraction: f32::NAN, label });
     }
 
-    /// Cleaning progress: `done` bytes of the current item.
+    /// Cleaning progress: `done` [`weight`] units of the current item. The
+    /// bar never goes past the end of the current item, so it never jumps back.
     pub fn freed(&mut self, done: u64, what: &str) {
         if self.last.elapsed() < Duration::from_millis(80) {
             return;
         }
         self.last = Instant::now();
-        let fraction = if self.total == 0 { 0.0 } else { (self.base + done) as f32 / self.total as f32 };
         let label = self.line(what);
-        let _ = self.tx.send(Event::Progress { fraction: fraction.min(1.0), label });
+        let _ = self.tx.send(Event::Progress { fraction: self.fraction(done), label });
+    }
+
+    /// Overall cleaning fraction with `done` units of the current item.
+    pub fn fraction(&self, done: u64) -> f32 {
+        if self.total == 0 {
+            return 0.0;
+        }
+        ((self.base + done.min(self.weight)) as f64 / self.total as f64).min(1.0) as f32
     }
 
     /// The line under the progress bar.
@@ -184,6 +208,15 @@ pub struct Outcome {
     pub bytes: u64,
     pub count: u64,
     pub failed: u64,
+    pub skipped: u64,
+}
+
+/// Expected cleaning effort of an item, used to move the progress bar.
+/// Removing a file costs about the same whatever its size, so each file
+/// counts as one unit and each MiB as another (the Disk Cleanup handlers
+/// report only bytes).
+pub fn weight(bytes: u64, files: u64) -> u64 {
+    files + bytes / (1024 * 1024) + 1
 }
 
 pub trait Task {
@@ -222,12 +255,18 @@ impl Task for FileTask {
             ctx.status(&short(path), false);
         });
         ctx.seen = seen;
+        if !crate::elevate::is_elevated_cached()
+            && fsrule::drop_denied(&mut self.found) > 0
+            && self.found.targets.is_empty()
+        {
+            ctx.note(tr("Precisa de administrador", "Needs administrator rights"));
+        }
         ctx.found(self.found.bytes, self.found.files);
     }
 
     fn clean(&mut self, ctx: &mut Ctx) -> Outcome {
-        let done = fsrule::clean(&self.found, &mut |bytes, path| ctx.freed(bytes, &short(path)));
-        Outcome { bytes: done.bytes, count: done.files, failed: done.failed }
+        let done = fsrule::clean(&self.found, &mut |bytes, files, path| ctx.freed(weight(bytes, files), &short(path)));
+        Outcome { bytes: done.bytes, count: done.files, failed: done.failed, skipped: done.skipped }
     }
 }
 

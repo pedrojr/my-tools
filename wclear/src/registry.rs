@@ -430,15 +430,27 @@ impl Task for RegTask {
         static SEQ: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
         let dir = backup_dir();
         let mut done = Outcome::default();
-        for o in &self.found {
-            ctx.status(&o.show(), true);
-            let n = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-            let file = dir.join(format!("{}-{n:04}.reg", self.info.id));
-            if !backup(o, &file) || !delete(o) {
-                done.failed += 1;
-                continue;
+        // Keys already saved by this clean. A value's backup is its whole
+        // key, so a key holding many orphan values is exported only once,
+        // before the first of them goes.
+        let mut saved: std::collections::HashSet<String> = std::collections::HashSet::new();
+        for (i, o) in self.found.iter().enumerate() {
+            ctx.freed(i as u64, &o.show());
+            let key = format!("{}\\{}", o.root.name(), o.path).to_lowercase();
+            if !saved.contains(&key) {
+                let n = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                let file = dir.join(format!("{}-{n:04}.reg", self.info.id));
+                if !backup(o, &file) {
+                    done.failed += 1;
+                    continue;
+                }
+                saved.insert(key);
             }
-            done.count += 1;
+            if delete(o) {
+                done.count += 1;
+            } else {
+                done.failed += 1;
+            }
         }
         done
     }
