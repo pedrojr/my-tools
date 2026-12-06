@@ -5648,18 +5648,29 @@ SOFTWARE.
 
 Group 125
 
+  - windows 0.101.0 (MIT OR Apache-2.0)
   - windows 0.62.2 (MIT OR Apache-2.0)
+  - windows-collections 0.101.0 (MIT OR Apache-2.0)
   - windows-collections 0.3.2 (MIT OR Apache-2.0)
+  - windows-core 0.101.0 (MIT OR Apache-2.0)
   - windows-core 0.62.2 (MIT OR Apache-2.0)
+  - windows-future 0.101.0 (MIT OR Apache-2.0)
   - windows-future 0.3.2 (MIT OR Apache-2.0)
+  - windows-link 0.101.0 (MIT OR Apache-2.0)
   - windows-link 0.2.1 (MIT OR Apache-2.0)
+  - windows-numerics 0.101.0 (MIT OR Apache-2.0)
   - windows-numerics 0.3.1 (MIT OR Apache-2.0)
+  - windows-reference 0.101.0 (MIT OR Apache-2.0)
+  - windows-result 0.101.0 (MIT OR Apache-2.0)
   - windows-result 0.4.1 (MIT OR Apache-2.0)
+  - windows-strings 0.101.0 (MIT OR Apache-2.0)
   - windows-strings 0.5.1 (MIT OR Apache-2.0)
   - windows-sys 0.52.0 (MIT OR Apache-2.0)
   - windows-sys 0.61.2 (MIT OR Apache-2.0)
   - windows-targets 0.52.6 (MIT OR Apache-2.0)
+  - windows-threading 0.101.0 (MIT OR Apache-2.0)
   - windows-threading 0.2.1 (MIT OR Apache-2.0)
+  - windows-time 0.101.0 (MIT OR Apache-2.0)
   - windows_x86_64_msvc 0.52.6 (MIT OR Apache-2.0)
 
 --------------------------------------------------------------------------------
