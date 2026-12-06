@@ -4,6 +4,24 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-06
+
+### Changed
+
+- JSON Formatter is now `jsonf.exe` and QR Code Reader is now `qrcode.exe`, so they are shorter to type in a terminal. The installer removes the old `json-formatter.exe` and `qrcode-reader.exe`; settings files keep their names.
+- The README explains what to do when SmartScreen, the browser or an antivirus blocks the installer, which is not code signed.
+- wclear: "Select all" is now a checkbox above the list, with a count of the selected items. Each group title also selects or clears its own group, and a dash shows when only part is selected. The icon button in the toolbar is gone.
+- wclear: the progress bar follows the real work. The scan moves at the pace each item took in the previous scan (saved in `timings`), and the clean counts files handled instead of bytes, so a folder with thousands of small files no longer looks almost done. The status line shows the item count, for example "(12/40)".
+- wclear: items that need administrator rights, such as `C:\Windows\Temp` and the Windows logs, show "Needs administrator rights" instead of a size they could not free.
+- wclear: the registry backup saves each key once per clean instead of once per value.
+
+### Fixed
+
+- wclear: files touched by nobody were sometimes left behind. The date Windows keeps in the folder listing can lag behind the file's real date, and the check for "changed since the scan" compared the two exactly. It now compares with the time the scan started.
+- wclear: the Disk Cleanup items reported the whole size as freed even when the handler left files behind. wclear now measures again after cleaning and shows what really went.
+- wclear: a folder that could only be partly removed reported nothing freed. It now reports the part that went.
+- wclear: files skipped because they changed after the scan are shown as "changed after the scan", and files removed by another program are no longer counted as failures. Both cases and "in use or locked" explain themselves on hover.
+
 ## [1.2.0] - 2026-11-29
 
 ### Added
@@ -55,6 +73,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - QR Code Reader: text on the left and the generated code on the right, in a larger window.
 - Every app keeps its `config.json` next to its executable.
 
-[Unreleased]: https://github.com/pedrojr/my-tools/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/pedrojr/my-tools/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/pedrojr/my-tools/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/pedrojr/my-tools/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/pedrojr/my-tools/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/pedrojr/my-tools/releases/tag/v1.0.0
