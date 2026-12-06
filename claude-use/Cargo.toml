@@ -18,7 +18,7 @@ tiny-skia = { version = "0.12", default-features = false, features = ["std", "si
 ureq = { version = "3.5", features = ["json"] }
 
 [dependencies.windows-sys]
-version = "0.61"
+version = "0.101"
 features = [
     "Win32_Foundation",
     "Win32_Graphics_Gdi",
