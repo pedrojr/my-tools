@@ -6,10 +6,10 @@ Each group shows the crates that share the same license text, followed by that t
 A crate offered under a choice of licenses ("MIT OR Apache-2.0") is used under any one
 of them; every license file the crate ships is included here.
 
-qrcode-reader: this software is based in part on the work of the Independent JPEG Group
+qrcode (QR Code Reader): this software is based in part on the work of the Independent JPEG Group
 (through the mozjpeg crate).
 
-json-formatter, qrcode-reader and wclear embed the Ubuntu-Light, Hack, Noto Emoji and
+jsonf (JSON Formatter), qrcode (QR Code Reader) and wclear embed the Ubuntu-Light, Hack, Noto Emoji and
 emoji-icon-font fonts through the epaint_default_fonts crate. Their licenses (Ubuntu Font
 Licence 1.0, SIL Open Font License 1.1 and MIT) are in the epaint_default_fonts group.
 

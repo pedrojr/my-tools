@@ -9,7 +9,7 @@ rust-version.workspace = true
 edition = "2024"
 
 [[bin]]
-name = "json-formatter"
+name = "jsonf"
 path = "src/main.rs"
 
 [dependencies]

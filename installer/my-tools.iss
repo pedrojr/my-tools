@@ -1,7 +1,7 @@
 ﻿; Inno Setup script for the my-tools apps.
 ;
 ; Build the apps first (cargo build --release --workspace), then:
-;   iscc /DAppVersion=1.2.0 installer\my-tools.iss
+;   iscc /DAppVersion=1.3.0 installer\my-tools.iss
 ; The installer is written to dist\.
 ;
 ; Everything is installed per user, without administrator rights, in
@@ -96,10 +96,10 @@ Name: "desktopicon"; Description: "{cm:TaskDesktop}"; Flags: unchecked
 
 [Files]
 ; Root folder (on the PATH): one executable per app, READMEs under docs\<app>.
-Source: "{#Bin}\json-formatter.exe"; DestDir: "{app}"; Components: json; Flags: ignoreversion
+Source: "{#Bin}\jsonf.exe"; DestDir: "{app}"; Components: json; Flags: ignoreversion
 Source: "..\json\README.md"; DestDir: "{app}\docs\json"; Components: json; Flags: ignoreversion
 Source: "..\json\README.pt-BR.md"; DestDir: "{app}\docs\json"; Components: json; Flags: ignoreversion
-Source: "{#Bin}\qrcode-reader.exe"; DestDir: "{app}"; Components: qrcode; Flags: ignoreversion
+Source: "{#Bin}\qrcode.exe"; DestDir: "{app}"; Components: qrcode; Flags: ignoreversion
 Source: "..\qrcode\README.md"; DestDir: "{app}\docs\qrcode"; Components: qrcode; Flags: ignoreversion
 Source: "..\qrcode\README.pt-BR.md"; DestDir: "{app}\docs\qrcode"; Components: qrcode; Flags: ignoreversion
 Source: "{#Bin}\claude-use.exe"; DestDir: "{app}"; Components: claudeuse; Flags: ignoreversion
@@ -119,15 +119,15 @@ Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\JSON Formatter"; Filename: "{app}\json-formatter.exe"; Components: json
-Name: "{group}\{cm:QrcodeName}"; Filename: "{app}\qrcode-reader.exe"; Components: qrcode
+Name: "{group}\JSON Formatter"; Filename: "{app}\jsonf.exe"; Components: json
+Name: "{group}\{cm:QrcodeName}"; Filename: "{app}\qrcode.exe"; Components: qrcode
 Name: "{group}\prtscn"; Filename: "{app}\prtscn\prtscn.exe"; Components: prtscn
 Name: "{group}\claude-use"; Filename: "{app}\claude-use.exe"; Components: claudeuse
 Name: "{group}\gmeet"; Filename: "{app}\gmeet\gmeet.exe"; Components: gmeet
 Name: "{group}\wclear"; Filename: "{app}\wclear.exe"; Components: wclear
 Name: "{group}\{cm:UninstallProgram,{#AppName}}"; Filename: "{uninstallexe}"
-Name: "{userdesktop}\JSON Formatter"; Filename: "{app}\json-formatter.exe"; Components: json; Tasks: desktopicon
-Name: "{userdesktop}\{cm:QrcodeName}"; Filename: "{app}\qrcode-reader.exe"; Components: qrcode; Tasks: desktopicon
+Name: "{userdesktop}\JSON Formatter"; Filename: "{app}\jsonf.exe"; Components: json; Tasks: desktopicon
+Name: "{userdesktop}\{cm:QrcodeName}"; Filename: "{app}\qrcode.exe"; Components: qrcode; Tasks: desktopicon
 Name: "{userdesktop}\wclear"; Filename: "{app}\wclear.exe"; Components: wclear; Tasks: desktopicon
 
 [Registry]
@@ -140,6 +140,11 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 Filename: "{app}\prtscn\prtscn.exe"; Description: "{cm:Launch,prtscn}"; Components: prtscn; Flags: postinstall nowait skipifsilent
 Filename: "{app}\claude-use.exe"; Description: "{cm:Launch,claude-use}"; Components: claudeuse; Flags: postinstall nowait skipifsilent
 Filename: "{app}\gmeet\gmeet.exe"; Description: "{cm:Launch,gmeet}"; Components: gmeet; Flags: postinstall nowait skipifsilent
+
+[InstallDelete]
+; Up to 1.2.0 these apps were json-formatter.exe and qrcode-reader.exe.
+Type: files; Name: "{app}\json-formatter.exe"
+Type: files; Name: "{app}\qrcode-reader.exe"
 
 [UninstallDelete]
 ; The settings files and gmeet.log are created by the apps, not by the installer.
@@ -222,8 +227,8 @@ begin
     SaveStringToFile(Path, '{' + #13#10 + '  "language": "en"' + #13#10 + '}' + #13#10, False);
 end;
 
-{ The root folder goes on the user's PATH, so `wclear`, `json-formatter`,
-  `qrcode-reader` and `claude-use` can be run from any terminal. }
+{ The root folder goes on the user's PATH, so `wclear`, `jsonf`,
+  `qrcode` and `claude-use` can be run from any terminal. }
 function PathHas(Paths, Dir: String): Boolean;
 begin
   Result := Pos(';' + Lowercase(Dir) + ';', ';' + Lowercase(Paths) + ';') > 0;
@@ -280,8 +285,8 @@ begin
   end;
   if CurStep = ssPostInstall then
   begin
-    SeedLanguage('', 'json-formatter.exe', 'json');
-    SeedLanguage('', 'qrcode-reader.exe', 'qrcode');
+    SeedLanguage('', 'jsonf.exe', 'json');
+    SeedLanguage('', 'qrcode.exe', 'qrcode');
     SeedLanguage('', 'claude-use.exe', 'claude-use');
     SeedLanguage('', 'wclear.exe', 'wclear');
     SeedLanguage('prtscn', 'prtscn.exe', 'prtscn');

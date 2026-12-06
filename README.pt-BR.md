@@ -46,12 +46,26 @@ Pequenas ferramentas para o desktop do Windows, escritas em Rust e distribuídas
 
 Baixe o `my-tools-setup-<versão>.exe` na [página de releases](https://github.com/pedrojr/my-tools/releases) e execute. O instalador:
 
-- instala só para o usuário atual, sem pedir administrador, em `%LOCALAPPDATA%\Programs\my-tools`. JSON Formatter, Leitor de QR Code, claude-use e wclear ficam nessa pasta, que entra no `PATH` para você rodar `json-formatter`, `qrcode-reader`, `claude-use` e `wclear` de qualquer terminal; prtscn e gmeet ficam em subpastas próprias;
+- instala só para o usuário atual, sem pedir administrador, em `%LOCALAPPDATA%\Programs\my-tools`. JSON Formatter, Leitor de QR Code, claude-use e wclear ficam nessa pasta, que entra no `PATH` para você rodar `jsonf`, `qrcode`, `claude-use` e `wclear` de qualquer terminal; prtscn e gmeet ficam em subpastas próprias;
 - deixa escolher quais apps instalar;
 - pode iniciar o prtscn, o claude-use e o gmeet com o Windows;
 - usa o idioma escolhido no instalador como idioma inicial dos apps.
 
-Os executáveis não são assinados, então o SmartScreen do Windows pede confirmação na primeira vez.
+### Se o Windows bloquear o instalador
+
+O instalador e os apps não têm assinatura digital. O Windows e alguns antivírus desconfiam de arquivos sem assinatura baixados da internet, então pode aparecer uma destas situações:
+
+1. "O Windows protegeu o computador" (SmartScreen): clique em **Mais informações** e depois em **Executar assim mesmo**.
+2. O navegador bloqueia o download: mantenha o arquivo pela lista de downloads (no Edge e no Chrome, menu "..." ao lado do arquivo, depois **Manter**).
+3. O arquivo não abre ou os apps não iniciam depois de instalar: clique com o botão direito no instalador, abra **Propriedades**, marque **Desbloquear** e clique em **OK**. No PowerShell dá para fazer o mesmo com:
+
+   ```powershell
+   Unblock-File .\my-tools-setup-<versão>.exe
+   ```
+
+4. O antivírus coloca um arquivo em quarentena: restaure o arquivo pelo antivírus e crie uma exceção para `%LOCALAPPDATA%\Programs\my-tools`.
+
+Se preferir não confiar em um binário pronto, compile os apps a partir do código (veja abaixo). A página de releases mostra o commit de onde cada instalador foi gerado.
 
 Para desinstalar, use "Aplicativos instalados" nas Configurações do Windows. O desinstalador fecha os apps abertos, remove as entradas de início automático e tira a pasta do `PATH`.
 
@@ -74,7 +88,7 @@ cargo build --release --workspace
 Os executáveis ficam em `target\release`. Para gerar o instalador, instale o [Inno Setup 6](https://jrsoftware.org/isinfo.php) e rode:
 
 ```powershell
-& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=1.2.0 installer\my-tools.iss
+& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=1.3.0 installer\my-tools.iss
 ```
 
 O instalador é gravado em `dist\`.

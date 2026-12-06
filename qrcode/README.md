@@ -46,7 +46,7 @@ cargo run --release -p qrcode-reader
 cargo test -p qrcode-reader
 ```
 
-The executable is `target/release/qrcode-reader.exe`.
+The executable is `target/release/qrcode.exe`.
 
 ## Dependencies
 

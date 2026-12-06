@@ -51,7 +51,7 @@ cargo run --release -p json-formatter
 cargo test -p json-formatter
 ```
 
-The executable is `target/release/json-formatter.exe`.
+The executable is `target/release/jsonf.exe`.
 
 ## Dependencies
 

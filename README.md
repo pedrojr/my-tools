@@ -46,12 +46,26 @@ Small Windows desktop tools, written in Rust and shipped in a single installer. 
 
 Download `my-tools-setup-<version>.exe` from the [releases page](https://github.com/pedrojr/my-tools/releases) and run it. The installer:
 
-- installs for the current user only, without administrator rights, in `%LOCALAPPDATA%\Programs\my-tools`. JSON Formatter, QR Code Reader, claude-use and wclear go in that folder, which is added to your `PATH` so you can run `json-formatter`, `qrcode-reader`, `claude-use` and `wclear` from any terminal; prtscn and gmeet get their own subfolders;
+- installs for the current user only, without administrator rights, in `%LOCALAPPDATA%\Programs\my-tools`. JSON Formatter, QR Code Reader, claude-use and wclear go in that folder, which is added to your `PATH` so you can run `jsonf`, `qrcode`, `claude-use` and `wclear` from any terminal; prtscn and gmeet get their own subfolders;
 - lets you pick which apps to install;
 - can start prtscn, claude-use and gmeet with Windows;
 - uses the language you pick in the installer as the starting language of the apps.
 
-The binaries are not code signed, so Windows SmartScreen asks for confirmation the first time.
+### If Windows blocks the installer
+
+The installer and the apps are not code signed. Windows and some antivirus programs treat unsigned files from the internet with suspicion, so you may see one of these:
+
+1. "Windows protected your PC" (SmartScreen): click **More info**, then **Run anyway**.
+2. The browser blocks the download: keep the file from the downloads list (in Edge and Chrome, the "..." menu next to the file, then **Keep**).
+3. The file will not open or the apps fail to start after install: right-click the installer, open **Properties**, tick **Unblock** and click **OK**. In PowerShell you can do the same with:
+
+   ```powershell
+   Unblock-File .\my-tools-setup-<version>.exe
+   ```
+
+4. The antivirus quarantines a file: restore it from the antivirus and add an exception for `%LOCALAPPDATA%\Programs\my-tools`.
+
+If you prefer not to trust a prebuilt binary, build the apps from source (below). The release page lists the commit each installer was built from.
 
 To uninstall, use "Installed apps" in Windows Settings. The uninstaller closes the running apps, removes their startup entries and takes the folder off the `PATH`.
 
@@ -74,7 +88,7 @@ cargo build --release --workspace
 The executables are written to `target\release`. To build the installer, install [Inno Setup 6](https://jrsoftware.org/isinfo.php) and run:
 
 ```powershell
-& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=1.2.0 installer\my-tools.iss
+& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=1.3.0 installer\my-tools.iss
 ```
 
 The installer is written to `dist\`.

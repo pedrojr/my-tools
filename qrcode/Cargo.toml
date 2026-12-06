@@ -8,6 +8,10 @@ repository.workspace = true
 rust-version.workspace = true
 edition = "2024"
 
+[[bin]]
+name = "qrcode"
+path = "src/main.rs"
+
 [dependencies]
 mytools-common = { path = "../crates/common" }
 arboard = "3.7.0"
