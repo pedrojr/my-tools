@@ -12,14 +12,17 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Only a newer push to the same PR replaces a run; main and tags always finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CARGO_TERM_COLOR: always
+  # CI builds are thrown away: no debug info keeps the test build and link short.
+  CARGO_PROFILE_DEV_DEBUG: 0
 
 jobs:
-  build:
-    name: Build, test and package
+  lint:
+    name: Format, clippy and notices
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -29,15 +32,50 @@ jobs:
           components: clippy, rustfmt
 
       - uses: Swatinem/rust-cache@v2
+        with:
+          # Only main writes the cache; PRs and tags read it.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Format
         run: cargo fmt --all -- --check
 
+      - name: Check third-party notices
+        # The installer ships THIRD-PARTY-NOTICES.txt; it must match Cargo.lock.
+        run: python installer/third_party_notices.py --check
+
       - name: Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+  test:
+    name: Test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Test
-        run: cargo test --workspace
+        # The workspace builds dependencies at opt-level 3 for a fast local
+        # debug build; the tests don't need it and it doubles the compile time.
+        run: cargo test --workspace --locked --config 'profile.dev.package."*".opt-level=0'
+
+  package:
+    name: Build release and installer
+    # The LTO build is the slowest step; PRs don't need the installer.
+    if: github.event_name != 'pull_request'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Build release
         env:
@@ -45,10 +83,6 @@ jobs:
           GMEET_OAUTH_CLIENT_ID: ${{ secrets.GMEET_OAUTH_CLIENT_ID }}
           GMEET_OAUTH_CLIENT_SECRET: ${{ secrets.GMEET_OAUTH_CLIENT_SECRET }}
         run: cargo build --release --workspace --locked
-
-      - name: Check third-party notices
-        # The installer ships THIRD-PARTY-NOTICES.txt; it must match Cargo.lock.
-        run: python installer/third_party_notices.py --check
 
       - name: Read version
         id: version
@@ -79,7 +113,7 @@ jobs:
   release:
     name: Publish release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    needs: [lint, test, package]
     runs-on: ubuntu-latest
     permissions:
       contents: write
