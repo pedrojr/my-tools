@@ -241,7 +241,7 @@ impl App {
             ui.painter().rect_filled(rect, 6.0, Color32::from_gray(20));
             match &self.camera_tex {
                 Some(tex) => {
-                    let fit = fit_inside(tex.size_vec2(), rect.size());
+                    let fit = fit_inside(tex.resolution_vec2(), rect.size());
                     let r = egui::Rect::from_center_size(rect.center(), fit);
                     ui.painter().image(
                         tex.id(),
