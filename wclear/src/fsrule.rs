@@ -356,8 +356,12 @@ enum State {
 /// Compares `target` with what the scan saw. Times are compared with the
 /// scan's start, not with the scan's own reading: the date Windows keeps in
 /// the folder listing can lag behind the file's real one, and an exact
-/// comparison would skip files nobody touched.
+/// comparison would skip files nobody touched. The scan's start gets some
+/// slack: Windows stamps files from a coarse clock (about 15 ms a tick, 2 s on
+/// FAT), so a file written right after the scan can carry an earlier time.
 fn state(target: &Target, since: Option<SystemTime>) -> State {
+    const CLOCK_SLACK: Duration = Duration::from_secs(2);
+    let since = since.map(|s| s.checked_sub(CLOCK_SLACK).unwrap_or(s));
     let newer = |t: Option<SystemTime>, seen: Option<SystemTime>| match (t, since) {
         (Some(t), Some(since)) => t > since && Some(t) != seen,
         _ => t != seen,
