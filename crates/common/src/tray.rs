@@ -138,7 +138,35 @@ unsafe fn build(items: &[Item]) -> HMENU {
 }
 
 /// Opens the menu at the mouse cursor and returns the chosen id (0 = none).
+/// Lets the popup menus of this process follow the Windows dark mode, like
+/// Explorer's. Windows has no public API for this: `SetPreferredAppMode`
+/// (ordinal 135 of uxtheme.dll, Windows 10 1903 and later) is what Notepad++,
+/// Windows Terminal and others call. Without it the menus stay light. Safe to
+/// call more than once; it does nothing where the function is missing.
+pub fn allow_dark_menus() {
+    use windows_sys::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| unsafe {
+        let lib = LoadLibraryW(wide("uxtheme.dll").as_ptr());
+        if lib.is_null() {
+            return;
+        }
+        // PreferredAppMode::AllowDark: dark when Windows uses the dark app mode.
+        const ALLOW_DARK: i32 = 1;
+        if let Some(f) = GetProcAddress(lib, 135 as _) {
+            let set: unsafe extern "system" fn(i32) -> i32 = std::mem::transmute(f);
+            set(ALLOW_DARK);
+        }
+        // FlushMenuThemes: applies the mode to menus already themed.
+        if let Some(f) = GetProcAddress(lib, 136 as _) {
+            let flush: unsafe extern "system" fn() = std::mem::transmute(f);
+            flush();
+        }
+    });
+}
+
 pub fn popup(hwnd: HWND, items: &[Item]) -> u32 {
+    allow_dark_menus();
     unsafe {
         let menu = build(items);
         let mut pt = POINT { x: 0, y: 0 };

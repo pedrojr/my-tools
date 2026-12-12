@@ -148,6 +148,7 @@ pub fn mostrar_menu(janela: HWND) {
         AppendMenuW(menu, MF_SEPARATOR, 0, std::ptr::null());
         item(CMD_SAIR, tr("Sair", "Quit"), false);
 
+        common::tray::allow_dark_menus();
         let mut pt = POINT { x: 0, y: 0 };
         GetCursorPos(&mut pt);
         SetForegroundWindow(janela);
