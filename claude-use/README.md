@@ -16,7 +16,7 @@ The details (plan, time until each limit resets, Opus and Sonnet weekly limits, 
 
 ## How it works
 
-claude-use reads the OAuth token that Claude Code keeps in `%USERPROFILE%\.claude\.credentials.json` (or `%CLAUDE_CONFIG_DIR%\.credentials.json`) and calls `https://api.anthropic.com/api/oauth/usage`. The file is read again on every refresh, so a token renewed by Claude Code is picked up. When the token has expired, claude-use renews it with the refresh token and saves the new tokens to the same file, as Claude Code does. The Claude Desktop app keeps its own login and never updates this file, so without this the token would stay expired for anyone who only uses the app. If the renewal fails, run `claude` in a terminal and use `/login`.
+claude-use reads the OAuth token that Claude Code keeps in `%USERPROFILE%\.claude\.credentials.json` (or `%CLAUDE_CONFIG_DIR%\.credentials.json`) and calls `https://api.anthropic.com/api/oauth/usage`. The file is read again on every refresh, so a token renewed by Claude Code is picked up. claude-use only reads this file. It never renews the token or writes to the file, because Anthropic allows these credentials only in its own apps. When the token expires, the widget shows the error until Claude Code renews it: open `claude` in a terminal (or use `/login` if it asks). The Claude Desktop app keeps its own login and does not update this file.
 
 It refreshes every 5 minutes, right after a limit resets, and every minute while there is no connection. The countdown in the tooltip updates every 30 seconds.
 
@@ -73,4 +73,8 @@ cargo test -p claude-use
 
 ## Privacy
 
-claude-use only talks to Anthropic: `api.anthropic.com` for the usage, and the Claude Code token endpoint (`platform.claude.com`, or `console.anthropic.com` as a fallback) to renew the token Claude Code already stores on your computer. It has no telemetry.
+claude-use only talks to `api.anthropic.com`, to read the usage. It has no telemetry.
+
+## Trademarks
+
+claude-use is an independent tool, not made, endorsed or supported by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC. The usage endpoint it reads is not a public API and may change or stop working without notice.

@@ -52,9 +52,10 @@ impl std::fmt::Display for UsageError {
             UsageError::NoCredentials => tr("credenciais não encontradas", "credentials not found"),
             UsageError::BadCredentials => tr("credenciais inválidas", "invalid credentials"),
             UsageError::NotLoggedIn => tr("faça login no Claude Code", "log in to Claude Code"),
-            UsageError::Expired => {
-                tr("sessão expirada: rode `claude` e faça /login", "session expired: run `claude` and /login")
-            }
+            UsageError::Expired => tr(
+                "token vencido: abra o Claude Code (`claude`) para renovar",
+                "token expired: open Claude Code (`claude`) to renew it",
+            ),
             UsageError::Offline => tr("sem conexão", "no connection"),
             UsageError::RateLimited => tr("limite de requisições (429)", "rate limited (429)"),
             UsageError::Http(code) => return write!(f, "{} {code}", tr("erro HTTP", "HTTP error")),
@@ -69,8 +70,6 @@ impl std::fmt::Display for UsageError {
 struct OAuth {
     #[serde(default)]
     access_token: String,
-    #[serde(default)]
-    refresh_token: String,
     /// Unix time in milliseconds.
     #[serde(default)]
     expires_at: i64,
@@ -84,22 +83,8 @@ struct Credentials {
     claude_ai_oauth: Option<OAuth>,
 }
 
-/// Token endpoints used by Claude Code, newest first.
-const TOKEN_URLS: [&str; 2] =
-    ["https://platform.claude.com/v1/oauth/token", "https://console.anthropic.com/v1/oauth/token"];
-/// Public OAuth client id of Claude Code.
-const CLIENT_ID: &str = "9d1c250a-e61b-44d9-88ed-5944d1962f5e";
-/// Renews the token this long before it expires.
-const EXPIRY_MARGIN_MS: i64 = 5 * 60 * 1000;
-
-#[derive(Deserialize)]
-struct TokenReply {
-    access_token: String,
-    #[serde(default)]
-    refresh_token: Option<String>,
-    #[serde(default)]
-    expires_in: Option<i64>,
-}
+/// A token this close to its expiry is treated as expired.
+const EXPIRY_MARGIN_MS: i64 = 60 * 1000;
 
 /// `.credentials.json` that Claude Code keeps up to date.
 fn credentials_path() -> PathBuf {
@@ -110,7 +95,10 @@ fn credentials_path() -> PathBuf {
     PathBuf::from(home).join(".claude").join(".credentials.json")
 }
 
-/// Reads the token on every refresh, so a token renewed by Claude Code is picked up.
+/// Reads the token on every refresh, so a token renewed by Claude Code is
+/// picked up. claude-use never renews or writes the token itself: Anthropic
+/// allows these credentials only in its own apps, so only Claude Code
+/// changes them.
 fn load_credentials() -> Result<OAuth, UsageError> {
     let data = std::fs::read_to_string(credentials_path()).map_err(|_| UsageError::NoCredentials)?;
     let c: Credentials = serde_json::from_str(&data).map_err(|_| UsageError::BadCredentials)?;
@@ -122,66 +110,6 @@ fn load_credentials() -> Result<OAuth, UsageError> {
 
 fn now_ms() -> i64 {
     Utc::now().timestamp_millis()
-}
-
-/// Renews the access token with the refresh token and writes it back to
-/// `.credentials.json`, keeping every other field. Claude Code does the same
-/// when it runs, but the Claude Desktop app keeps its own login and never
-/// touches this file, so the token would stay expired.
-fn refresh_token(agent: &ureq::Agent, creds: &mut OAuth) -> Result<(), UsageError> {
-    if creds.refresh_token.is_empty() {
-        return Err(UsageError::Expired);
-    }
-    let body = serde_json::json!({
-        "grant_type": "refresh_token",
-        "refresh_token": creds.refresh_token,
-        "client_id": CLIENT_ID,
-    });
-    let mut reply = None;
-    for url in TOKEN_URLS {
-        match agent
-            .post(url)
-            .header("Content-Type", "application/json")
-            .header("Accept", "application/json")
-            .header("User-Agent", concat!("claude-use/", env!("CARGO_PKG_VERSION")))
-            .send_json(&body)
-        {
-            Ok(mut r) if r.status().as_u16() == 200 => {
-                reply = Some(r.body_mut().read_json::<TokenReply>().map_err(|_| UsageError::BadReply)?);
-                break;
-            }
-            // Endpoint gone: try the next one. The token was not used.
-            Ok(r) if r.status().as_u16() == 404 => continue,
-            Ok(_) => return Err(UsageError::Expired),
-            Err(_) => return Err(UsageError::Offline),
-        }
-    }
-    let t = reply.ok_or(UsageError::Expired)?;
-
-    creds.access_token = t.access_token;
-    if let Some(r) = t.refresh_token.filter(|r| !r.is_empty()) {
-        creds.refresh_token = r;
-    }
-    creds.expires_at = now_ms() + t.expires_in.unwrap_or(3600) * 1000;
-    save_tokens(creds);
-    Ok(())
-}
-
-/// Writes the new tokens into `.credentials.json` (temp file + rename).
-/// Failing here is not fatal: the token in memory still works this time.
-fn save_tokens(creds: &OAuth) {
-    let path = credentials_path();
-    let Ok(data) = std::fs::read_to_string(&path) else { return };
-    let Ok(mut root) = serde_json::from_str::<serde_json::Value>(&data) else { return };
-    let Some(o) = root.get_mut("claudeAiOauth").and_then(|o| o.as_object_mut()) else { return };
-    o.insert("accessToken".into(), creds.access_token.clone().into());
-    o.insert("refreshToken".into(), creds.refresh_token.clone().into());
-    o.insert("expiresAt".into(), creds.expires_at.into());
-    let Ok(text) = serde_json::to_string(&root) else { return };
-    let tmp = path.with_extension("json.tmp");
-    if std::fs::write(&tmp, text).is_ok() && std::fs::rename(&tmp, &path).is_err() {
-        let _ = std::fs::remove_file(&tmp);
-    }
 }
 
 fn get_usage(agent: &ureq::Agent, token: &str) -> Result<Usage, UsageError> {
@@ -212,32 +140,21 @@ pub struct Fetched {
 
 /// Calls the usage endpoint. Blocking: run it off the UI thread.
 pub fn fetch() -> Fetched {
-    let mut creds = match load_credentials() {
+    let creds = match load_credentials() {
         Ok(c) => c,
         Err(e) => return Fetched { plan: String::new(), usage: Err(e) },
     };
+    let plan = creds.subscription_type.clone();
+    // Expired: only Claude Code can renew it, so the call would fail anyway.
+    if creds.expires_at > 0 && creds.expires_at - EXPIRY_MARGIN_MS <= now_ms() {
+        return Fetched { plan, usage: Err(UsageError::Expired) };
+    }
     let agent: ureq::Agent = ureq::Agent::config_builder()
         .timeout_global(Some(Duration::from_secs(15)))
         .http_status_as_error(false)
         .build()
         .into();
-    let plan = creds.subscription_type.clone();
-
-    // Expired (or about to): renew first, without spending a 401.
-    if creds.expires_at > 0
-        && creds.expires_at - EXPIRY_MARGIN_MS <= now_ms()
-        && let Err(e) = refresh_token(&agent, &mut creds)
-    {
-        return Fetched { plan, usage: Err(e) };
-    }
-    let usage = match get_usage(&agent, &creds.access_token) {
-        // Revoked before its expiry date: renew once and try again.
-        Err(UsageError::Expired) => {
-            refresh_token(&agent, &mut creds).and_then(|_| get_usage(&agent, &creds.access_token))
-        }
-        other => other,
-    };
-    Fetched { plan, usage }
+    Fetched { plan, usage: get_usage(&agent, &creds.access_token) }
 }
 
 /// Display name of the subscription type.

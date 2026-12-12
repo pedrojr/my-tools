@@ -16,7 +16,7 @@ Os detalhes (plano, tempo até cada limite reiniciar, limites semanais de Opus e
 
 ## Como funciona
 
-O claude-use lê o token OAuth que o Claude Code guarda em `%USERPROFILE%\.claude\.credentials.json` (ou `%CLAUDE_CONFIG_DIR%\.credentials.json`) e chama `https://api.anthropic.com/api/oauth/usage`. O arquivo é lido de novo a cada atualização, então um token renovado pelo Claude Code é usado sem reiniciar. Quando o token expira, o claude-use o renova com o refresh token e grava os tokens novos no mesmo arquivo, como o Claude Code faz. O app Claude Desktop mantém o próprio login e nunca atualiza esse arquivo, então quem usa só o app ficaria com o token vencido. Se a renovação falhar, rode `claude` num terminal e use `/login`.
+O claude-use lê o token OAuth que o Claude Code guarda em `%USERPROFILE%\.claude\.credentials.json` (ou `%CLAUDE_CONFIG_DIR%\.credentials.json`) e chama `https://api.anthropic.com/api/oauth/usage`. O arquivo é lido de novo a cada atualização, então um token renovado pelo Claude Code é usado sem reiniciar. O claude-use só lê esse arquivo. Ele nunca renova o token nem grava no arquivo, porque a Anthropic só permite essas credenciais nos apps dela. Quando o token vence, o widget mostra o erro até o Claude Code renovar: abra o `claude` num terminal (ou use `/login`, se ele pedir). O app Claude Desktop mantém o próprio login e não atualiza esse arquivo.
 
 A atualização acontece a cada 5 minutos, logo depois que um limite reinicia e a cada minuto enquanto não houver conexão. A contagem regressiva na dica muda a cada 30 segundos.
 
@@ -73,4 +73,8 @@ cargo test -p claude-use
 
 ## Privacidade
 
-O claude-use só fala com a Anthropic: `api.anthropic.com` para o uso e o endpoint de token do Claude Code (`platform.claude.com`, ou `console.anthropic.com` como alternativa) para renovar o token que o Claude Code já guarda no seu computador. Não há telemetria.
+O claude-use só fala com `api.anthropic.com`, para ler o uso. Não há telemetria.
+
+## Marcas
+
+O claude-use é uma ferramenta independente, não feita, endossada nem suportada pela Anthropic. Claude e Claude Code são marcas da Anthropic, PBC. O endpoint de uso que ele lê não é uma API pública e pode mudar ou parar de funcionar sem aviso.

@@ -10,8 +10,9 @@ JSON Formatter, QR Code Reader, prtscn and wclear make no network connections.
 
 claude-use reads the Claude Code login from `%USERPROFILE%\.claude\.credentials.json` and sends it only to Anthropic:
 
-- `api.anthropic.com`, to read your usage limits;
-- `console.anthropic.com` or `platform.claude.com`, to renew an expired token. The renewed token is saved back to the same file.
+- `api.anthropic.com`, to read your usage limits.
+
+It only reads that file and never changes it.
 
 ## gmeet
 
