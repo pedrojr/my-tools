@@ -240,8 +240,11 @@ fn refresh() {
         return;
     };
     std::thread::spawn(move || {
-        let f = usage::fetch();
-        *FETCHED.lock().unwrap() = Some(f);
+        // A panic in the fetch still ends the refresh, or the widget would
+        // stay on "Refreshing..." and never try again.
+        let f = std::panic::catch_unwind(usage::fetch)
+            .unwrap_or_else(|_| usage::Fetched { plan: String::new(), usage: Err(usage::UsageError::BadReply) });
+        *FETCHED.lock().unwrap_or_else(|e| e.into_inner()) = Some(f);
         unsafe { PostMessageW(hwnd as HWND, WM_FETCHED, 0, 0) };
     });
 }
@@ -553,7 +556,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
     unsafe {
         match msg {
             WM_FETCHED => {
-                if let Some(f) = FETCHED.lock().unwrap().take() {
+                if let Some(f) = FETCHED.lock().unwrap_or_else(|e| e.into_inner()).take() {
                     with_app(|a| a.show_result(f));
                 }
                 0
