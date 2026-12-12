@@ -55,6 +55,8 @@ impl std::fmt::Display for ParseError {
 }
 
 fn parse(input: &str) -> Result<Value, ParseError> {
+    // Notepad and other editors start UTF-8 files with a BOM, which is not JSON.
+    let input = input.strip_prefix('\u{feff}').unwrap_or(input);
     serde_json::from_str(input).map_err(|e| {
         // serde_json ends the message with " at line X column Y"; that part is dropped.
         let full = e.to_string();
@@ -107,6 +109,11 @@ pub fn compact(input: &str) -> Result<String, ParseError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ignores_a_leading_bom() {
+        assert_eq!(compact("\u{feff}{ \"a\": 1 }").unwrap(), r#"{"a":1}"#);
+    }
 
     #[test]
     fn formata_com_dois_espacos() {
