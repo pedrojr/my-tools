@@ -112,6 +112,7 @@ impl Task for EmptyDirs {
                 }
             }
         }
+        drop_denied(&mut found, ctx);
         ctx.found(0, found.files);
         let mut detail = self.info.detail.clone();
         for t in found.targets.iter().take(15) {
@@ -135,6 +136,15 @@ impl Task for EmptyDirs {
             }
         }
         done
+    }
+}
+
+/// Without administrator rights, takes out what this user may not delete
+/// (a folder under ProgramData owned by SYSTEM, a shortcut in the shared
+/// Start menu), so the list does not offer what the clean would fail on.
+fn drop_denied(found: &mut Found, ctx: &Ctx) {
+    if !crate::elevate::is_elevated_cached() && fsrule::drop_denied(found) > 0 && found.targets.is_empty() {
+        ctx.note(tr("Precisa de administrador", "Needs administrator rights"));
     }
 }
 
@@ -231,6 +241,7 @@ impl Task for Shortcuts {
                 }
             }
         }
+        drop_denied(&mut found, ctx);
         ctx.found(0, found.files);
         let mut detail = self.info.detail.clone();
         for t in found.targets.iter().take(15) {

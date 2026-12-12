@@ -32,6 +32,9 @@ const ROOT: &str = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VolumeCa
 const SKIP: &[&str] = &[
     // Your Downloads folder: personal files, never cleaned by wclear.
     "DownloadsFolder",
+    // Skips read-only files while counting them, so it reported space it
+    // never freed. The "system.temp" and "system.logs" file items cover its folders.
+    "Temporary Files",
 ];
 
 /// Disk Cleanup handlers registered on this machine.
@@ -62,7 +65,6 @@ const DEFAULT_ON: &[&str] = &[
     "Downloaded Program Files",
     "Internet Cache Files",
     "Thumbnail Cache",
-    "Temporary Files",
     "Delivery Optimization Files",
     "D3D Shader Cache",
     "Windows Error Reporting Files",

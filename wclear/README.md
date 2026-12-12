@@ -34,8 +34,8 @@ Like the other apps in the installer's root folder, wclear is on the `PATH`. Typ
 
 | Group | Items |
 |---|---|
-| Windows Disk Cleanup | Every handler registered under `HKLM\...\Explorer\VolumeCaches`, called through the same COM interface (`IEmptyVolumeCache2`) that `cleanmgr.exe` uses. The Downloads folder is left out. |
-| System | Temporary files 1 to 7 days old (Disk Cleanup only removes older ones), program crash dumps, user error reports, Windows logs older than 7 days, Chkdsk fragments, certificate cache, Store app temporary files, notification images, extracted graphics driver installers. Unchecked by default: graphics shader cache and Prefetch data older than 14 days. |
+| Windows Disk Cleanup | Every handler registered under `HKLM\...\Explorer\VolumeCaches`, called through the same COM interface (`IEmptyVolumeCache2`) that `cleanmgr.exe` uses. The Downloads folder is left out, and so is "Temporary Files": it counts read-only files (Git objects, for example) without removing them, so wclear cleans those folders itself in the System group. |
+| System | Temporary files older than 1 day in `%TEMP%`, `Windows\Temp` and `Windows\SystemTemp` (read-only ones included), program crash dumps, user error reports, Windows logs older than 7 days (`Windows\Logs` and `System32\LogFiles` included), Chkdsk fragments, certificate cache, Store app temporary files, notification images, extracted graphics driver installers. Unchecked by default: graphics shader cache and Prefetch data older than 14 days. |
 | AI sessions | Claude Code (`~\.claude`: sessions in `projects`, `file-history`, `session-env`, `todos`, `shell-snapshots`, `debug`; the `memory` folder is kept), Codex, Gemini CLI, GitHub Copilot CLI (open sessions are skipped) and VS Code chats. |
 | Browsers | Cache only, for Chrome, Edge, Brave, Vivaldi, Chromium, Opera, Opera GX and Firefox. Cookies, history and passwords stay. |
 | Applications | Cache and logs of Claude, Cursor, Windsurf, VS Code, Discord, Slack, Teams, Notion, Postman, Obsidian, WhatsApp, Spotify and Steam. |

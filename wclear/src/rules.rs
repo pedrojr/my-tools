@@ -88,18 +88,20 @@ fn item(id: &str, group: Group, label: &str, detail: &str, on: bool, specs: Vec<
 /// System items that Windows Disk Cleanup does not cover.
 pub fn system(p: &Places) -> Vec<FileTask> {
     let w = &p.windir;
-    let recent = Age { min: Some(DAY), max: Some(DAY * 7) };
     vec![
+        // Takes the place of Disk Cleanup's "Temporary Files" handler, which
+        // reports read-only files (Git objects, for example) but never removes them.
         item(
-            "system.temp-recent",
+            "system.temp",
             Group::System,
-            tr("Arquivos temporários de 1 a 7 dias", "Temporary files from 1 to 7 days old"),
-            tr(
-                "%TEMP% e Windows\\Temp. A Limpeza de Disco só apaga os que têm mais de 7 dias.",
-                "%TEMP% and Windows\\Temp. Disk Cleanup only removes those older than 7 days.",
-            ),
+            tr("Arquivos temporários com mais de 1 dia", "Temporary files older than 1 day"),
+            "%TEMP%, Windows\\Temp, Windows\\SystemTemp",
             true,
-            vec![Spec::tree_aged(&p.temp, recent), Spec::tree_aged(w.join("Temp"), recent)],
+            vec![
+                Spec::tree_aged(&p.temp, Age::days(1)),
+                Spec::tree_aged(w.join("Temp"), Age::days(1)),
+                Spec::tree_aged(w.join("SystemTemp"), Age::days(1)),
+            ],
         ),
         item(
             "system.crash-dumps",
@@ -110,6 +112,7 @@ pub fn system(p: &Places) -> Vec<FileTask> {
             vec![
                 Spec::files(p.local.join("CrashDumps"), &["*.dmp"], Age::ANY),
                 Spec::files_deep(w.join("LiveKernelReports"), &["*.dmp"], Age::ANY),
+                Spec::files_deep(p.local.join("Microsoft\\Windows\\TaskManager\\LiveKernelDumps"), &["*.dmp"], Age::ANY),
             ],
         ),
         item(
@@ -127,10 +130,15 @@ pub fn system(p: &Places) -> Vec<FileTask> {
             "system.logs",
             Group::System,
             tr("Logs do Windows com mais de 7 dias", "Windows logs older than 7 days"),
-            "Windows\\*.log, Debug, security\\logs, wbem\\Logs, SoftwareDistribution\\*.log",
+            "Windows\\*.log, Logs, Debug, security\\logs, System32\\LogFiles, wbem\\Logs, SoftwareDistribution\\*.log",
             true,
             vec![
                 Spec::files(w, &["*.log"], Age::days(7)),
+                // Also cleaned by Disk Cleanup's "Temporary Files" handler, which wclear skips.
+                Spec::files_deep(w.join("Logs"), &[], Age::days(7)),
+                Spec::files_deep(w.join("System32\\LogFiles"), &[], Age::days(7)),
+                Spec::files_deep(p.programdata.join("Microsoft\\WDF"), &[], Age::days(7)),
+                Spec::files_deep(p.programdata.join("Microsoft\\Windows\\HiveUpload"), &[], Age::days(7)),
                 Spec::files(w.join("Debug"), &["*.log"], Age::days(7)),
                 Spec::files(w.join("security\\logs"), &["*.log", "*.old"], Age::days(7)),
                 Spec::files(w.join("System32\\wbem\\Logs"), &["*.log", "*.lo_"], Age::days(7)),
