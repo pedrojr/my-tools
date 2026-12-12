@@ -4,6 +4,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-12
+
 ### Changed
 
 - wclear: the temporary files item now takes every file older than one day in `%TEMP%`, `Windows\Temp` and `Windows\SystemTemp`, read-only ones included. Disk Cleanup's "Temporary Files" handler is left out: it counted read-only files, such as Git objects, and never removed them. Its log folders moved to the Windows logs item.
@@ -87,7 +89,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - QR Code Reader: text on the left and the generated code on the right, in a larger window.
 - Every app keeps its `config.json` next to its executable.
 
-[Unreleased]: https://github.com/pedrojr/my-tools/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/pedrojr/my-tools/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/pedrojr/my-tools/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/pedrojr/my-tools/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/pedrojr/my-tools/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/pedrojr/my-tools/compare/v1.0.0...v1.1.0
