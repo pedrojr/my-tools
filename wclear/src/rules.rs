@@ -112,7 +112,11 @@ pub fn system(p: &Places) -> Vec<FileTask> {
             vec![
                 Spec::files(p.local.join("CrashDumps"), &["*.dmp"], Age::ANY),
                 Spec::files_deep(w.join("LiveKernelReports"), &["*.dmp"], Age::ANY),
-                Spec::files_deep(p.local.join("Microsoft\\Windows\\TaskManager\\LiveKernelDumps"), &["*.dmp"], Age::ANY),
+                Spec::files_deep(
+                    p.local.join("Microsoft\\Windows\\TaskManager\\LiveKernelDumps"),
+                    &["*.dmp"],
+                    Age::ANY,
+                ),
             ],
         ),
         item(
