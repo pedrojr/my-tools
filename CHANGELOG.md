@@ -4,6 +4,18 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Changed
+
+- wclear: the temporary files item now takes every file older than one day in `%TEMP%`, `Windows\Temp` and `Windows\SystemTemp`, read-only ones included. Disk Cleanup's "Temporary Files" handler is left out: it counted read-only files, such as Git objects, and never removed them. Its log folders moved to the Windows logs item.
+- The README screenshots are retaken with the dark theme.
+
+### Fixed
+
+- Tray menus of gmeet, claude-use and prtscn follow the Windows dark mode instead of staying light.
+- wclear: without administrator rights, empty folders and shortcuts the user cannot delete no longer show in the list and fail at clean time.
+- claude-use: a failure inside the usage fetch no longer leaves the widget on "Refreshing..." for good.
+- JSON Formatter: text that starts with a UTF-8 BOM, as Notepad saves it, is accepted.
+
 ## [1.3.0] - 2026-12-06
 
 ### Changed
