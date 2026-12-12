@@ -525,8 +525,7 @@ fn row_ui(ui: &mut Ui, row: &mut Row, dark: bool, busy: bool, scanning: bool, pe
                 }
                 let label = ui.colored_label(if failed + skipped > 0 { warn(dark) } else { accent(dark) }, text);
                 if !why.is_empty() {
-                    label.on_hover_text(why.join("
-"));
+                    label.on_hover_text(why.join("\n"));
                 }
             } else if pending {
                 ui.weak(tr("aguardando", "waiting"));
