@@ -104,3 +104,7 @@ Para embutir um cliente OAuth no binário, defina `GMEET_OAUTH_CLIENT_ID` e `GME
 - Só links do Google Meet são abertos.
 - A escolha do perfil funciona com o Google Chrome. Outros navegadores recebem o link pelo navegador padrão.
 - Só Windows.
+
+## Marcas
+
+O gmeet é uma ferramenta independente, não feita, endossada nem suportada pelo Google. Google, Google Agenda, Google Meet e Chrome são marcas da Google LLC.

@@ -67,3 +67,7 @@ O executável fica em `target/release/qrcode.exe`.
 - `src/decode.rs`: leitura do QR Code, com alguns tratamentos de imagem para fotos difíceis.
 - `src/generate.rs`: geração do QR Code.
 - `src/camera.rs`: thread da câmera.
+
+## Marcas
+
+QR Code é marca registrada da DENSO WAVE INCORPORATED. Este app não tem vínculo com a DENSO WAVE.

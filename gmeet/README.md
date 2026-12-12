@@ -104,3 +104,7 @@ To embed an OAuth client in the binary, set `GMEET_OAUTH_CLIENT_ID` and `GMEET_O
 - Only Google Meet links are opened.
 - Profile matching works with Google Chrome. Other browsers get the link through the default-browser fallback.
 - Windows only.
+
+## Trademarks
+
+gmeet is an independent tool, not made, endorsed or supported by Google. Google, Google Calendar, Google Meet and Chrome are trademarks of Google LLC.

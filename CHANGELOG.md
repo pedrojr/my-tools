@@ -8,6 +8,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 - wclear: the temporary files item now takes every file older than one day in `%TEMP%`, `Windows\Temp` and `Windows\SystemTemp`, read-only ones included. Disk Cleanup's "Temporary Files" handler is left out: it counted read-only files, such as Git objects, and never removed them. Its log folders moved to the Windows logs item.
 - The README screenshots are retaken with the dark theme.
+- claude-use only reads the Claude Code token and no longer renews it or writes to `.credentials.json`. Anthropic allows these credentials only in its own apps. When the token expires, the widget asks you to open Claude Code, which renews it.
+- The READMEs state that the apps are independent of Anthropic, Google and Microsoft, and carry the DENSO WAVE notice for the QR Code trademark.
 
 ### Fixed
 

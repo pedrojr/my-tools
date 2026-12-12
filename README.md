@@ -114,3 +114,7 @@ The apps collect no telemetry. Only claude-use (to Anthropic) and gmeet (to Goog
 ## License
 
 [MIT](LICENSE)
+
+## Trademarks
+
+my-tools is an independent project. It is not affiliated with, endorsed by or sponsored by Anthropic, Google or Microsoft. Claude and Claude Code are trademarks of Anthropic, PBC. Google, Google Calendar, Google Meet and Chrome are trademarks of Google LLC. Windows is a trademark of Microsoft Corporation. QR Code is a registered trademark of DENSO WAVE INCORPORATED. Other names belong to their owners and appear here only to say which product an app works with.

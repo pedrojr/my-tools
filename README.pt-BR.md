@@ -114,3 +114,7 @@ Os apps não coletam telemetria. Só o claude-use (com a Anthropic) e o gmeet (c
 ## Licença
 
 [MIT](LICENSE)
+
+## Marcas
+
+O my-tools é um projeto independente, sem vínculo, endosso ou patrocínio da Anthropic, do Google ou da Microsoft. Claude e Claude Code são marcas da Anthropic, PBC. Google, Google Agenda, Google Meet e Chrome são marcas da Google LLC. Windows é marca da Microsoft Corporation. QR Code é marca registrada da DENSO WAVE INCORPORATED. Outros nomes pertencem aos seus donos e aparecem aqui só para dizer com qual produto cada app funciona.
